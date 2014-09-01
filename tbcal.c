@@ -23,7 +23,7 @@ void zheev_(char*, char*, int*, _Complex double*, int*, double*, _Complex double
 int Lsite;      //Number of site in one dimension, in a unit cell
 int N_k; //The grid number of K
 double epsilon = 1e-10;
-double W       = 1.0;    //Hopping coefficient
+double W       = 0.5;    //Hopping coefficient
 double A       = 1.0;    //periodicity
 double e0       = 2.0;    //Energy
 double* En;

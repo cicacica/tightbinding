@@ -32,7 +32,7 @@ endif
 	${CC} -o $@ $< ${FLAGS} ${LIBS} -c
 
 all : ${COBJECTS}
-	${CC} -o ${NAME} $^ ${LIBS} -lm
+	${CC} -o ${NAME} $^ ${LIBS} -lm && ./tbcal 1 20 && ./tbcal 2 20 && ./plot1.plt && evince p100.ps
 
 clean : ${COBJECTS}
 	rm $^	

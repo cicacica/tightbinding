@@ -19,7 +19,7 @@ void setupLattice(struct lattice *Lat, int L)
 {
   Lat->stat = 0;
   Lat->L = L;
-  Lat->Nsite = (L+1) * (L +1)* (L+1);
+  Lat->Nsite = Lat->L * Lat->L* Lat->L;
   Lat->idx_i = malloc(Lat->Nsite*sizeof(unsigned));
   Lat->idx_j = malloc(Lat->Nsite*sizeof(unsigned));
   Lat->idx_k = malloc(Lat->Nsite*sizeof(unsigned));
@@ -44,9 +44,9 @@ void setupEnergy(struct energy *E, int lsite, int Nk){
 */ 
 void confLattice(struct lattice* Lat)
 {
-  for(int i=0; i<=Lat->L; i++){
-    for(int j=0; j<=Lat->L; j++){
-      for(int k=0; k<=Lat->L; k++){
+  for(int i=0; i<Lat->L; i++){
+    for(int j=0; j<Lat->L; j++){
+      for(int k=0; k<Lat->L; k++){
         Lat->idx_i[k + j*Lat->L + i*Lat->L*Lat->L] =i;
         Lat->idx_j[k + j*Lat->L + i*Lat->L*Lat->L] = j;
         Lat->idx_k[k + j*Lat->L + i*Lat->L*Lat->L] = k;
@@ -79,26 +79,41 @@ void setupHamiltonian(double kx, double ky, double kz, double a, double hop_coef
   double W = -2 * hop_coef * ( cos(kx*a) + cos(ky*a) + cos(kz*a) );
   c_setzero(Lat->H, Lat->Nsite, Lat->Nsite);
   int site, left, right, bottom, up, back, front;
+ /* for(int i=0; i<Lat->Nsite; i++){
+    left  = Lat->idx_k[i] + Lat->idx_j[i]*Lat->L + ((Lat->idx_i[i] - 1 + Lat->L)%Lat->L)*Lat->L*Lat->L;
+    right = Lat->idx_k[i] + Lat->idx_j[i]*Lat->L + ((Lat->idx_i[i] + 1 + Lat->L)%Lat->L)*Lat->L*Lat->L;
+    bottom= Lat->idx_k[i] + ((Lat->idx_j[i] - 1 + Lat->L)%Lat->L)*Lat->L + Lat->idx_i[i]*Lat->L*Lat->L;
+    up    = Lat->idx_k[i] + ((Lat->idx_j[i] + 1 + Lat->L)%Lat->L)*Lat->L + Lat->idx_i[i]*Lat->L*Lat->L;
+    back  = (Lat->idx_k[i] - 1 + Lat->L)%Lat->L + Lat->idx_j[i]*Lat->L + Lat->idx_i[i]*Lat->L*Lat->L;
+    front  = (Lat->idx_k[i] + 1 + Lat->L)%Lat->L + Lat->idx_j[i]*Lat->L + Lat->idx_i[i]*Lat->L*Lat->L;
+    Lat->H[i * Lat->Nsite  + i] = E[i];
+    Lat->H[i * Lat->Nsite  + left] = W;
+    Lat->H[i * Lat->Nsite  + right] = W;
+    Lat->H[i * Lat->Nsite  + up] = W;
+    Lat->H[i * Lat->Nsite  + bottom] = W;
+    Lat->H[i * Lat->Nsite  + back] = W;
+    Lat->H[i * Lat->Nsite  + front] = W;
+  }
+*/
+
     for(int i=0; i<Lat->Nsite; i++){
         for(int j=0; j<Lat->Nsite; j++){
-            dx = (abs(Lat->idx_i[i]-Lat->idx_i[j])+Lat->L+1)%(Lat->L+1);
-            dy = (abs(Lat->idx_j[i]-Lat->idx_j[j])+Lat->L+1)%(Lat->L+1);
-            dz = (abs(Lat->idx_k[i]-Lat->idx_k[j])+Lat->L+1)%(Lat->L+1);
-            if(dx != 0 && dx == Lat->L-1 ) dx = 1;
-            if(dy != 0 && dy == Lat->L-1 ) dy = 1;
-            if(dz != 0 && dz == Lat->L-1 ) dz = 1;
-         //   printf("(%i,%i)(%i,%i)(%i,%i)=%i,%i,%i\n",Lat->idx_i[i],Lat->idx_i[j],\
-                Lat->idx_j[i],Lat->idx_j[j],Lat->idx_k[i],Lat->idx_k[j], dx,dy,dz);
+            dx = (abs(Lat->idx_i[i]-Lat->idx_i[j])+Lat->L)%(Lat->L);
+            dy = (abs(Lat->idx_j[i]-Lat->idx_j[j])+Lat->L)%(Lat->L);
+            dz = (abs(Lat->idx_k[i]-Lat->idx_k[j])+Lat->L)%(Lat->L);
+            if(dx != 0 && (dx == Lat->L-1 ) ) dx = 1;
+            if(dy != 0 && (dy == Lat->L-1 ) ) dy = 1;
+            if(dz != 0 && (dz == Lat->L-1)  ) dz = 1;
             dr = dx + dy + dz;
             if(dr == 0){
-                Lat->H[i*Lat->Nsite + j] = E[i];
+                Lat->H[i*Lat->Nsite + j] =  E[i] + W;
             }else if(dr == 1){
                 Lat->H[i*Lat->Nsite + j] = W;
             }
         }
      }
-    print_H_idx(Lat);
-    print_cmat(Lat->H,Lat->Nsite,Lat->Nsite);
+    //print_H_idx(Lat);
+    //print_cmat(Lat->H,Lat->Nsite,Lat->Nsite);
 }
 
 /**
@@ -173,7 +188,7 @@ void print_cmat(_Complex double* matrix, int dimm, int dimn)
         if(cimag(matrix[dimn*i+j]) != 0.0){
             printf("%6.2f+%4.2f",creal(matrix[dimn*i+j]),cimag(matrix[dimn*i+j]) );
         }else{
-            printf("%8.4f",creal(matrix[dimn*i+j]));
+            printf("%6.2f",creal(matrix[dimn*i+j]));
         }
     }
     printf("\n");
@@ -187,8 +202,9 @@ void print_H_idx(struct lattice* Lat)
 {
   for(int i=0; i<Lat->Nsite; i++){
     for(int j=0; j<Lat->Nsite; j++){
-     printf("(%i,%i,%i)(%i,%i,%i)  ",Lat->idx_i[i],Lat->idx_j[i], Lat->idx_k[i],Lat->idx_i[j],\
+ //    printf("(%i,%i,%i)(%i,%i,%i)  ",Lat->idx_i[i],Lat->idx_j[i], Lat->idx_k[i],Lat->idx_i[j],\
          Lat->idx_j[j],Lat->idx_k[j] );
+        printf("(%i,%i) ", i, j);
     }
     printf("\n");
   }
