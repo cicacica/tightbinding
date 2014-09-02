@@ -11,7 +11,7 @@ NAME      = tbcal
 .PHONY: clean 
 
 #parameter
-K = 20
+K = 5
 
 # check compiler
 ICC_PRESENT = $(shell which icc > /dev/null; echo $$?)
@@ -35,7 +35,7 @@ endif
 	${CC} -o $@ $< ${FLAGS} ${LIBS} -c
 
 all : ${COBJECTS}
-	${CC} -o ${NAME} $^ ${LIBS} -lm && ./tbcal 1 ${K} && ./tbcal 2 ${K} &&  ./tbcal 3 ${K} && ./plot1.plt && evince p100.ps
+	${CC} -o ${NAME} $^ ${LIBS} -lm && ./tbcal 1 ${K} && ./tbcal 2 ${K} && ./plot1.plt && evince p100.ps
 
 clean : ${COBJECTS}
 	rm $^	

@@ -19,6 +19,7 @@ void setupLattice(struct lattice *Lat, int L)
 {
   Lat->stat = 0;
   Lat->L = L;
+  Lat->R = L - 1;
   Lat->Nsite = Lat->L * Lat->L* Lat->L;
   Lat->idx_i = malloc(Lat->Nsite*sizeof(unsigned));
   Lat->idx_j = malloc(Lat->Nsite*sizeof(unsigned));
@@ -76,38 +77,38 @@ The disorder is on the site (subtitution)
 void setupHamiltonian(double kx, double ky, double kz, double a, double hop_coef, double* E, struct lattice* Lat)
 {
   int dx, dy, dz, dr;
-  double ki;
-  double G = 2 * ( cos(kx*a) + cos(ky*a) + cos(kz*a) );
+  double sign;
   c_setzero(Lat->H, Lat->Nsite, Lat->Nsite);
     if(Lat->Nsite == 1){
-        Lat->H[0] = E[0] - hop_coef*G;
+        Lat->H[0] = E[0] - 2*hop_coef*(cos(kx*a) + cos(ky*a) + cos(kz*a));
     }else{
       for(int i=0; i<Lat->Nsite; i++){
           for(int j=0; j<Lat->Nsite; j++){
-              dx = (abs(Lat->idx_i[i]-Lat->idx_i[j])+Lat->Nsite)%Lat->L;
-              dy = (abs(Lat->idx_j[i]-Lat->idx_j[j])+Lat->Nsite)%Lat->L;
-              dz = (abs(Lat->idx_k[i]-Lat->idx_k[j])+Lat->Nsite)%Lat->L;
-              if(dx != 0 && (dx == Lat->L-1 ) ) dx = 1;
-              if(dy != 0 && (dy == Lat->L-1 ) ) dy = 1;
-              if(dz != 0 && (dz == Lat->L-1)  ) dz = 1;
+              dx = abs(Lat->idx_i[i]-Lat->idx_i[j]); if(dx == Lat->R) dx = 1;
+              dy = abs(Lat->idx_j[i]-Lat->idx_j[j]); if(dy == Lat->R) dy = 1;
+              dz = abs(Lat->idx_k[i]-Lat->idx_k[j]); if(dz == Lat->R) dz = 1;
               dr = dx + dy + dz;
               if(dr == 0){
-                  Lat->H[i*Lat->Nsite + j] = - E[i];
+                  Lat->H[i*Lat->Nsite + j] =  E[i];
               }else if(dr == 1){
-                  if(dx == 1){
-                      ki = Lat->idx_i[i]-Lat->idx_i[j];
-                  }else if(dy == 1){
-                      ki = Lat->idx_j[i]-Lat->idx_j[j];
+                  if(abs(Lat->idx_i[i]-Lat->idx_i[j]) == Lat->R){
+                      sign = (Lat->idx_i[i]-Lat->idx_i[j])/abs(Lat->idx_i[i]-Lat->idx_i[j]);
+                      Lat->H[i*Lat->Nsite + j] = hop_coef*(1 + cexp(sign*I*kx*a));
+                  }else if(abs(Lat->idx_j[i]-Lat->idx_j[j]) == Lat->R){
+                      sign = (Lat->idx_j[i]-Lat->idx_j[j])/abs(Lat->idx_j[i]-Lat->idx_j[j]);
+                      Lat->H[i*Lat->Nsite + j] = hop_coef*(1 + cexp(sign*I*ky*a));
+                  }else if(abs(Lat->idx_k[i]-Lat->idx_k[j]) == Lat->R){
+                      sign = (Lat->idx_k[i]-Lat->idx_k[j])/abs(Lat->idx_k[i]-Lat->idx_k[j]);
+                      Lat->H[i*Lat->Nsite + j] = hop_coef*(1 + cexp(sign*I*kz*a));
                   }else{
-                      ki = Lat->idx_k[i]-Lat->idx_k[j];
+                      Lat->H[i*Lat->Nsite + j] = hop_coef;
                   }
-                  Lat->H[i*Lat->Nsite + j] = hop_coef*(1 + cexp(2*I*ki*a));
               }
           }
        }
     }
-   // print_H_idx(Lat);
-   // print_cmat(Lat->H,Lat->Nsite,Lat->Nsite);
+  //  print_H_idx(Lat);
+ //   print_cmat(Lat->H,Lat->Nsite,Lat->Nsite);printf("------\n");
 }
 
 /**
@@ -180,9 +181,9 @@ void print_cmat(_Complex double* matrix, int dimm, int dimn)
   for(int i=0; i<dimm; i++){
     for(int j=0; j<dimn; j++){
         if(cimag(matrix[dimn*i+j]) != 0.0){
-            printf("%6.2f+%4.2f",creal(matrix[dimn*i+j]),cimag(matrix[dimn*i+j]) );
+            printf("%6.2f+i%4.2f",creal(matrix[dimn*i+j]),cimag(matrix[dimn*i+j]) );
         }else{
-            printf("%6.2f",creal(matrix[dimn*i+j]));
+            printf("%10.2f",creal(matrix[dimn*i+j]));
         }
     }
     printf("\n");

@@ -57,6 +57,8 @@ int main(int argc, char* argv[])
   FILE *f2 = fopen(fname2, "w");
   FILE *f3 = fopen(fname3, "w");
 
+  //struct energy *E = malloc(sizeof(struct energy));
+  //setupEnergy(E, Lat->Nsite,N_k);
   //get basis and eigen energy
   double* c_k = (double*)malloc(sizeof(double)*Lat->Nsite*Lat->Nsite);
                  memcpy(c_k,Lat->H,sizeof(double)*Lat->Nsite*Lat->Nsite);
@@ -66,6 +68,7 @@ int main(int argc, char* argv[])
   double* rwork = (_Complex double*)malloc(sizeof(_Complex double)*(3*Lat->Nsite-2));
   //double* Gk = (_Complex double*)malloc(sizeof(_Complex double)*N_k*N_k*N_k);
   int info;
+  //int k=0;
   int N12 = (int)N_k/2;
   for(int k_x=0; k_x<N_k; k_x++){
       for(int k_y=0; k_y<N_k; k_y++){
@@ -94,16 +97,6 @@ int main(int argc, char* argv[])
       }
       fprintf(f2,"\n");fprintf(f3,"\n");
   }
-  //E->stat=1;
-  /*for(int i=0; i<E->Ne*E->Nk; i++){
-      if(E->ky[i]==0. && E->kz[i]==0.){
-          fprintf(f1,"%8.3f", E->kx[i]);
-          for(int j=0; j<E->Ne; j++){
-              fprintf(f1,"%10.5f", E->ek[i*E->Ne + j]);
-          }
-          fprintf(f1,"\n");
-      }
-  }*/
   fclose(f1);fclose(f2);fclose(f3);
   freeLattice(Lat);
   //freeEnergy(E);

@@ -1,6 +1,7 @@
 struct lattice{
   int Nsite;  // Number of sites
   int L; //length in one dimension 
+  int R; //The supercell
   unsigned* idx_i;  //Configuration of lattice
   unsigned* idx_j;  //Configuration of lattice
   unsigned* idx_k;  //Configuration of lattice
