@@ -76,44 +76,38 @@ The disorder is on the site (subtitution)
 void setupHamiltonian(double kx, double ky, double kz, double a, double hop_coef, double* E, struct lattice* Lat)
 {
   int dx, dy, dz, dr;
-  double W = -2 * hop_coef * ( cos(kx*a) + cos(ky*a) + cos(kz*a) );
+  double ki;
+  double G = 2 * ( cos(kx*a) + cos(ky*a) + cos(kz*a) );
   c_setzero(Lat->H, Lat->Nsite, Lat->Nsite);
-  int site, left, right, bottom, up, back, front;
- /* for(int i=0; i<Lat->Nsite; i++){
-    left  = Lat->idx_k[i] + Lat->idx_j[i]*Lat->L + ((Lat->idx_i[i] - 1 + Lat->L)%Lat->L)*Lat->L*Lat->L;
-    right = Lat->idx_k[i] + Lat->idx_j[i]*Lat->L + ((Lat->idx_i[i] + 1 + Lat->L)%Lat->L)*Lat->L*Lat->L;
-    bottom= Lat->idx_k[i] + ((Lat->idx_j[i] - 1 + Lat->L)%Lat->L)*Lat->L + Lat->idx_i[i]*Lat->L*Lat->L;
-    up    = Lat->idx_k[i] + ((Lat->idx_j[i] + 1 + Lat->L)%Lat->L)*Lat->L + Lat->idx_i[i]*Lat->L*Lat->L;
-    back  = (Lat->idx_k[i] - 1 + Lat->L)%Lat->L + Lat->idx_j[i]*Lat->L + Lat->idx_i[i]*Lat->L*Lat->L;
-    front  = (Lat->idx_k[i] + 1 + Lat->L)%Lat->L + Lat->idx_j[i]*Lat->L + Lat->idx_i[i]*Lat->L*Lat->L;
-    Lat->H[i * Lat->Nsite  + i] = E[i];
-    Lat->H[i * Lat->Nsite  + left] = W;
-    Lat->H[i * Lat->Nsite  + right] = W;
-    Lat->H[i * Lat->Nsite  + up] = W;
-    Lat->H[i * Lat->Nsite  + bottom] = W;
-    Lat->H[i * Lat->Nsite  + back] = W;
-    Lat->H[i * Lat->Nsite  + front] = W;
-  }
-*/
-
-    for(int i=0; i<Lat->Nsite; i++){
-        for(int j=0; j<Lat->Nsite; j++){
-            dx = (abs(Lat->idx_i[i]-Lat->idx_i[j])+Lat->L)%(Lat->L);
-            dy = (abs(Lat->idx_j[i]-Lat->idx_j[j])+Lat->L)%(Lat->L);
-            dz = (abs(Lat->idx_k[i]-Lat->idx_k[j])+Lat->L)%(Lat->L);
-            if(dx != 0 && (dx == Lat->L-1 ) ) dx = 1;
-            if(dy != 0 && (dy == Lat->L-1 ) ) dy = 1;
-            if(dz != 0 && (dz == Lat->L-1)  ) dz = 1;
-            dr = dx + dy + dz;
-            if(dr == 0){
-                Lat->H[i*Lat->Nsite + j] =  E[i] + W;
-            }else if(dr == 1){
-                Lat->H[i*Lat->Nsite + j] = W;
-            }
-        }
-     }
-    //print_H_idx(Lat);
-    //print_cmat(Lat->H,Lat->Nsite,Lat->Nsite);
+    if(Lat->Nsite == 1){
+        Lat->H[0] = E[0] - hop_coef*G;
+    }else{
+      for(int i=0; i<Lat->Nsite; i++){
+          for(int j=0; j<Lat->Nsite; j++){
+              dx = (abs(Lat->idx_i[i]-Lat->idx_i[j])+Lat->Nsite)%Lat->L;
+              dy = (abs(Lat->idx_j[i]-Lat->idx_j[j])+Lat->Nsite)%Lat->L;
+              dz = (abs(Lat->idx_k[i]-Lat->idx_k[j])+Lat->Nsite)%Lat->L;
+              if(dx != 0 && (dx == Lat->L-1 ) ) dx = 1;
+              if(dy != 0 && (dy == Lat->L-1 ) ) dy = 1;
+              if(dz != 0 && (dz == Lat->L-1)  ) dz = 1;
+              dr = dx + dy + dz;
+              if(dr == 0){
+                  Lat->H[i*Lat->Nsite + j] = - E[i];
+              }else if(dr == 1){
+                  if(dx == 1){
+                      ki = Lat->idx_i[i]-Lat->idx_i[j];
+                  }else if(dy == 1){
+                      ki = Lat->idx_j[i]-Lat->idx_j[j];
+                  }else{
+                      ki = Lat->idx_k[i]-Lat->idx_k[j];
+                  }
+                  Lat->H[i*Lat->Nsite + j] = hop_coef*(1 + cexp(2*I*ki*a));
+              }
+          }
+       }
+    }
+   // print_H_idx(Lat);
+   // print_cmat(Lat->H,Lat->Nsite,Lat->Nsite);
 }
 
 /**

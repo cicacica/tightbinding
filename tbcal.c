@@ -57,8 +57,6 @@ int main(int argc, char* argv[])
   FILE *f2 = fopen(fname2, "w");
   FILE *f3 = fopen(fname3, "w");
 
-  //struct energy *E = malloc(sizeof(struct energy));
-  //setupEnergy(E, Lat->Nsite,N_k);
   //get basis and eigen energy
   double* c_k = (double*)malloc(sizeof(double)*Lat->Nsite*Lat->Nsite);
                  memcpy(c_k,Lat->H,sizeof(double)*Lat->Nsite*Lat->Nsite);
@@ -68,16 +66,13 @@ int main(int argc, char* argv[])
   double* rwork = (_Complex double*)malloc(sizeof(_Complex double)*(3*Lat->Nsite-2));
   //double* Gk = (_Complex double*)malloc(sizeof(_Complex double)*N_k*N_k*N_k);
   int info;
-  //int k=0;
   int N12 = (int)N_k/2;
   for(int k_x=0; k_x<N_k; k_x++){
       for(int k_y=0; k_y<N_k; k_y++){
           for(int k_z=0; k_z<N_k; k_z++){
               kx = dk*(k_x-N12); ky = dk*(k_y-N12); kz = dk*(k_z-N12);
               setupHamiltonian(kx, ky, kz, A, W, En, Lat);
-              //E->kx[k]=kx; E->ky[k]=ky; E->kz[k]=kz;
               zheev_("V", "L", &Lat->Nsite, Lat->H, &Lat->Nsite, e_k, work, &lwork, rwork, &info);
-              //k++;
               //printing to files
               if(ky==0. && kz==0.){
                 fprintf(f1,"%8.3f", kx);

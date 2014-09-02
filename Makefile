@@ -10,6 +10,9 @@ NAME      = tbcal
 # the rule that doesn't make target
 .PHONY: clean 
 
+#parameter
+K = 20
+
 # check compiler
 ICC_PRESENT = $(shell which icc > /dev/null; echo $$?)
 GCC_PRESENT = $(shell which gcc > /dev/null; echo $$?)
@@ -32,7 +35,7 @@ endif
 	${CC} -o $@ $< ${FLAGS} ${LIBS} -c
 
 all : ${COBJECTS}
-	${CC} -o ${NAME} $^ ${LIBS} -lm && ./tbcal 1 20 && ./tbcal 2 20 && ./plot1.plt && evince p100.ps
+	${CC} -o ${NAME} $^ ${LIBS} -lm && ./tbcal 1 ${K} && ./tbcal 2 ${K} &&  ./tbcal 3 ${K} && ./plot1.plt && evince p100.ps
 
 clean : ${COBJECTS}
 	rm $^	
