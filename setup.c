@@ -95,24 +95,21 @@ void setupHamiltonian(double kx, double ky, double kz, double a, double hop_coef
                   Lat->H[i*Lat->Nsite + j] = abs(Lat->idx_i[i]-Lat->idx_i[j]) == 1 ? -hop_coef : 0.;
                   if(abs(Lat->idx_i[i]-(Lat->idx_i[j]+Lat->L)) == 1){
                       Lat->H[i*Lat->Nsite + j] += -hop_coef*cexp(I*kx*Lat->L*a);
-                  }
-                  if(abs(Lat->idx_i[i]-(Lat->idx_i[j]-Lat->L)) == 1){
+                  }else if(abs(Lat->idx_i[i]-(Lat->idx_i[j]-Lat->L)) == 1){
                       Lat->H[i*Lat->Nsite + j] += -hop_coef*cexp(-I*kx*Lat->L*a);
                   }
                 }else if(dy == 1){
                   Lat->H[i*Lat->Nsite + j] = abs(Lat->idx_j[i]-Lat->idx_j[j]) == 1 ? -hop_coef : 0.;
                   if(abs(Lat->idx_j[i]-(Lat->idx_j[j]+Lat->L)) == 1){
                       Lat->H[i*Lat->Nsite + j] += -hop_coef*cexp(I*ky*Lat->L*a);
-                  }
-                  if(abs(Lat->idx_j[i]-(Lat->idx_j[j]-Lat->L)) == 1){
+                  }else if(abs(Lat->idx_j[i]-(Lat->idx_j[j]-Lat->L)) == 1){
                       Lat->H[i*Lat->Nsite + j] += -hop_coef*cexp(-I*ky*Lat->L*a);
                   }
                 }else if(dz == 1){
                   Lat->H[i*Lat->Nsite + j] = abs(Lat->idx_k[i]-Lat->idx_k[j]) == 1 ? -hop_coef : 0.;
                   if(abs(Lat->idx_k[i]-(Lat->idx_k[j]+Lat->L)) == 1){
                       Lat->H[i*Lat->Nsite + j] += -hop_coef*cexp(I*kz*Lat->L*a);
-                  }
-                  if(abs(Lat->idx_k[i]-(Lat->idx_k[j]-Lat->L)) == 1){
+                  }else if(abs(Lat->idx_k[i]-(Lat->idx_k[j]-Lat->L)) == 1){
                       Lat->H[i*Lat->Nsite + j] += -hop_coef*cexp(-I*kz*Lat->L*a);
                   }
                 }

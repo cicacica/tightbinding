@@ -22,7 +22,7 @@ void zheev_(char*, char*, int*, _Complex double*, int*, double*, _Complex double
 //Parameters 
 int Lsite;      //Number of site in one dimension, in a unit cell
 int N_k; //The grid number of K
-double epsilon = 1e-10;
+double gamma   = 1e-10;
 double W       = 0.5;    //Hopping coefficient
 double A       = 1.0;    //periodicity
 double e0       = 2.0;    //Energy
@@ -82,11 +82,16 @@ int main(int argc, char* argv[])
                 for(int j=0; j<Lat->Nsite; j++)fprintf(f1,"%10.5f", e_k[j]);
                 fprintf(f1,"\n");
               }
+              if((k_x == k_y) && k_y == k_z){
+                  fprintf(f3,"%8.3f", sqrt(kx*kx+ky*ky+kz*kz));
+                  for(int j=0; j<Lat->Nsite; j++) fprintf(f3,"%10.5f", e_k[j]);
+                  fprintf(f3,"\n");
+              }
           }
       }
     //  fprintf(f2,"\n");fprintf(f3,"\n");
   }
-  fclose(f1);//fclose(f2);fclose(f3);
+  fclose(f1);fclose(f3);//fclose(f3);
   freeLattice(Lat);
   //freeEnergy(E);
   free(work); free(rwork); free(c_k); free(En);
