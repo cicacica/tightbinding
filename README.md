@@ -2,10 +2,18 @@
 
 This is Tight Binding Calculation for Simple Cubic lattice.
 
-To run program : 
+# Requirements to compile : 
+	1. gcc / icc (for icc not yet tested)
+	2. openmp
+	3. lapack
+
+# Compile program : 
 $ make
 
-it is automatically run and plot.
+#Run program :
+$ ./tbcal number_site_perdimension number_k_perdimension
+
+
 
 #Contributor 
 Cica Gustiani
