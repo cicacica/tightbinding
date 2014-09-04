@@ -10,7 +10,7 @@
 #include <string.h>
 #include <time.h>
 #include <complex.h>
-//#include <omp.h>
+#include <omp.h>
 #include "matvecop.h"
 #include "setup.h"
 
@@ -41,16 +41,16 @@ int main(int argc, char* argv[])
       N_k = atoi(argv[2]);
   }
   /* Tic */
-//    double start = omp_get_wtime();
+    double start = omp_get_wtime();
 
- // omp_set_num_threads(thread);
+  omp_set_num_threads(thread);
   struct lattice *Lat = malloc(sizeof(struct lattice));
   setupLattice(Lat, Lsite);
   setupAtomConf(Lat->conf, Lat->Nsite);
   En = malloc(Lat->Nsite*sizeof(double));
   for(int i=0; i<Lat->Nsite; i++) En[i]=e0;
   double kx = 0., ky = 0., kz = 0.;
-  double dk = ((4*PI/(Lsite*A))+1)/N_k;// (end - init + 1)/grid
+  double dk = ((6*PI/(Lsite*A))+1)/N_k;// (end - init + 1)/grid
   Lat->stat = 1;
 
 
@@ -77,7 +77,7 @@ int main(int argc, char* argv[])
   int info;
   //int k=0;
   int N12 = (int)N_k/2;
- //#pragma omp parallel for
+ #pragma omp parallel for
   for(int k_x=0; k_x<N_k; k_x++){
       for(int k_y=0; k_y<N_k; k_y++){
           for(int k_z=0; k_z<N_k; k_z++){
@@ -109,9 +109,9 @@ int main(int argc, char* argv[])
   //freeEnergy(E);
   free(work); free(rwork); free(c_k); free(En);
   /* Toc */
-  //double end = omp_get_wtime();
-  //printf("Elapsed time: %g\n", end-start);
- // printf("Number of thread: %i\n", omp_get_num_threads());
+  double end = omp_get_wtime();
+  printf("Elapsed time: %g\n", end-start);
+  printf("Number of thread: %i\n", omp_get_num_threads());
   return 0;
 }
 

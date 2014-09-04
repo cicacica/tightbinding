@@ -3,15 +3,15 @@
 # after, replace .c to .o, we need list for objects 
 CSOURCES := ${wildcard *.c}
 COBJECTS := ${patsubst %.c,%.o,${CSOURCES}}   
-FLAGS     = -g -Wall -O -cpp
-LIBS      = -llapack -pg 
+FLAGS     = -g  -Wall -O -cpp
+LIBS      = -llapack -pg -fopenmp
 CC        = 
 NAME      = tbcal
 # the rule that doesn't make target
 .PHONY: clean 
 
 #parameter
-K = 50
+K = 20
 
 # check compiler
 ICC_PRESENT = $(shell which icc > /dev/null; echo $$?)
