@@ -10,6 +10,7 @@
 #include <string.h>
 #include <time.h>
 #include <complex.h>
+//#include <omp.h>
 #include "matvecop.h"
 #include "setup.h"
 
@@ -20,6 +21,8 @@ double Greenf(double* z, double* c_k, int* dim, double* e_k);
 void zheev_(char*, char*, int*, _Complex double*, int*, double*, _Complex double*, int*, double*, int*);
 
 //Parameters 
+int thread = 2;
+
 int Lsite;      //Number of site in one dimension, in a unit cell
 int N_k; //The grid number of K
 double gamma   = 1e-10;
@@ -37,13 +40,17 @@ int main(int argc, char* argv[])
       Lsite = atoi(argv[1]);
       N_k = atoi(argv[2]);
   }
+  /* Tic */
+//    double start = omp_get_wtime();
+
+ // omp_set_num_threads(thread);
   struct lattice *Lat = malloc(sizeof(struct lattice));
   setupLattice(Lat, Lsite);
   setupAtomConf(Lat->conf, Lat->Nsite);
   En = malloc(Lat->Nsite*sizeof(double));
   for(int i=0; i<Lat->Nsite; i++) En[i]=e0;
   double kx = 0., ky = 0., kz = 0.;
-  double dk = ((2*PI/(Lsite*A))+1)/N_k;// (end - init + 1)/grid
+  double dk = ((4*PI/(Lsite*A))+1)/N_k;// (end - init + 1)/grid
   Lat->stat = 1;
 
 
@@ -70,6 +77,7 @@ int main(int argc, char* argv[])
   int info;
   //int k=0;
   int N12 = (int)N_k/2;
+ //#pragma omp parallel for
   for(int k_x=0; k_x<N_k; k_x++){
       for(int k_y=0; k_y<N_k; k_y++){
           for(int k_z=0; k_z<N_k; k_z++){
@@ -87,14 +95,23 @@ int main(int argc, char* argv[])
                   for(int j=0; j<Lat->Nsite; j++) fprintf(f3,"%10.5f", e_k[j]);
                   fprintf(f3,"\n");
               }
+              if(k_z == 0 && k_x == k_y){
+                  fprintf(f2,"%8.3f", sqrt(kx*kx+ky*ky));
+                  for(int j=0; j<Lat->Nsite; j++) fprintf(f2,"%10.5f", e_k[j]);
+                  fprintf(f2,"\n");
+              }
+
           }
       }
-    //  fprintf(f2,"\n");fprintf(f3,"\n");
   }
-  fclose(f1);fclose(f3);//fclose(f3);
+  fclose(f1);fclose(f3);fclose(f2);
   freeLattice(Lat);
   //freeEnergy(E);
   free(work); free(rwork); free(c_k); free(En);
+  /* Toc */
+  //double end = omp_get_wtime();
+  //printf("Elapsed time: %g\n", end-start);
+ // printf("Number of thread: %i\n", omp_get_num_threads());
   return 0;
 }
 

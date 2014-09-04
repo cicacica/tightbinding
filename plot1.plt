@@ -8,7 +8,7 @@ set style line 1 lt rgb "red" lw 2
 set style line 2 lt rgb "violet" lw 2
 set style line 3 lt rgb "green" lw 2
 set style line 4 lt rgb "blue" lw 2
-set xrange [0:3.1416]
+set xrange [0:5.4414]
 set size 0.5,1
 
 set output "p100.ps"
@@ -16,8 +16,6 @@ set xlabel "(0,0,0)(PI/A,0,0)"
 plot 'b100-1.dat' u 1:2 w l ls 1,\
      for[col=2:9] 'b100-2.dat' u 1:col w l ls 2,\
      for[col=2:28] 'b100-3.dat' u 1:col w l ls 3
- #    for[col=2:65] 'b100-4.dat' u 1:col w l ls 4
-
 unset output
 
 set output "p111.ps"
@@ -25,6 +23,11 @@ set xlabel "(0,0,0)(PI/A,PI/A,PI/A)"
 plot 'b111-1.dat' u 1:2 w l ls 1,\
      for[col=2:9] 'b111-2.dat' u 1:col w l ls 2,\
      for[col=2:28] 'b111-3.dat' u 1:col w l ls 3
- #    for[col=2:65] 'b100-4.dat' u 1:col w l ls 4
+ unset output
  
+set output "p110.ps"
+set xlabel "(0,0,0)(PI/A,PI/A,0)"
+plot 'b110-1.dat' u 1:2 w l ls 1,\
+     for[col=2:9] 'b110-2.dat' u 1:col w l ls 2,\
+     for[col=2:28] 'b110-3.dat' u 1:col w l ls 3 
  unset output

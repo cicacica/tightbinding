@@ -4,7 +4,7 @@
 CSOURCES := ${wildcard *.c}
 COBJECTS := ${patsubst %.c,%.o,${CSOURCES}}   
 FLAGS     = -g -Wall -O -cpp
-LIBS      = -llapack -lblas -pg 
+LIBS      = -llapack -pg 
 CC        = 
 NAME      = tbcal
 # the rule that doesn't make target
@@ -35,7 +35,7 @@ endif
 	${CC} -o $@ $< ${FLAGS} ${LIBS} -c
 
 all : ${COBJECTS}
-	${CC} -o ${NAME} $^ ${LIBS} -lm && ./tbcal 1 ${K} && ./tbcal 2 ${K} && ./tbcal 3 ${K} &&  ./plot1.plt && evince p100.ps
+	${CC} -o ${NAME} $^ ${LIBS} -lm && ./tbcal 1 ${K} && ./tbcal 2 ${K} && ./tbcal 3 ${K} &&  ./plot1.plt
 
 clean : ${COBJECTS}
 	rm $^	
