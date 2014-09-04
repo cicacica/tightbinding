@@ -84,31 +84,46 @@ void setupHamiltonian(double kx, double ky, double kz, double a, double hop_coef
     }else{
       for(int i=0; i<Lat->Nsite; i++){
           for(int j=0; j<Lat->Nsite; j++){
-              dx = abs(Lat->idx_i[i]-Lat->idx_i[j]); if(dx == Lat->R) dx = 1;
-              dy = abs(Lat->idx_j[i]-Lat->idx_j[j]); if(dy == Lat->R) dy = 1;
-              dz = abs(Lat->idx_k[i]-Lat->idx_k[j]); if(dz == Lat->R) dz = 1;
+              dx = abs(Lat->idx_i[i]-Lat->idx_i[j]);  if(dx == Lat->R)dx = 1;
+              dy = abs(Lat->idx_j[i]-Lat->idx_j[j]);  if(dy == Lat->R)dy = 1;
+              dz = abs(Lat->idx_k[i]-Lat->idx_k[j]);  if(dz == Lat->R)dz = 1;
               dr = dx + dy + dz;
               if(dr == 0){
                   Lat->H[i*Lat->Nsite + j] =  E[i];
               }else if(dr == 1){
-                  if(abs(Lat->idx_i[i]-Lat->idx_i[j]) == Lat->R){
-                      sign = (Lat->idx_i[i]-Lat->idx_i[j])/abs(Lat->idx_i[i]-Lat->idx_i[j]);
-                      Lat->H[i*Lat->Nsite + j] = hop_coef*(1 + cexp(sign*I*kx*a));
-                  }else if(abs(Lat->idx_j[i]-Lat->idx_j[j]) == Lat->R){
-                      sign = (Lat->idx_j[i]-Lat->idx_j[j])/abs(Lat->idx_j[i]-Lat->idx_j[j]);
-                      Lat->H[i*Lat->Nsite + j] = hop_coef*(1 + cexp(sign*I*ky*a));
-                  }else if(abs(Lat->idx_k[i]-Lat->idx_k[j]) == Lat->R){
-                      sign = (Lat->idx_k[i]-Lat->idx_k[j])/abs(Lat->idx_k[i]-Lat->idx_k[j]);
-                      Lat->H[i*Lat->Nsite + j] = hop_coef*(1 + cexp(sign*I*kz*a));
-                  }else{
-                      Lat->H[i*Lat->Nsite + j] = hop_coef;
+                if(dx == 1){
+                  Lat->H[i*Lat->Nsite + j] = abs(Lat->idx_i[i]-Lat->idx_i[j]) == 1 ? -hop_coef : 0.;
+                  if(abs(Lat->idx_i[i]-(Lat->idx_i[j]+Lat->L)) == 1){
+                      Lat->H[i*Lat->Nsite + j] += -hop_coef*cexp(I*kx*Lat->L*a);
                   }
+                  if(abs(Lat->idx_i[i]-(Lat->idx_i[j]-Lat->L)) == 1){
+                      Lat->H[i*Lat->Nsite + j] += -hop_coef*cexp(-I*kx*Lat->L*a);
+                  }
+                }else if(dy == 1){
+                  Lat->H[i*Lat->Nsite + j] = abs(Lat->idx_j[i]-Lat->idx_j[j]) == 1 ? -hop_coef : 0.;
+                  if(abs(Lat->idx_j[i]-(Lat->idx_j[j]+Lat->L)) == 1){
+                      Lat->H[i*Lat->Nsite + j] += -hop_coef*cexp(I*ky*Lat->L*a);
+                  }
+                  if(abs(Lat->idx_j[i]-(Lat->idx_j[j]-Lat->L)) == 1){
+                      Lat->H[i*Lat->Nsite + j] += -hop_coef*cexp(-I*ky*Lat->L*a);
+                  }
+                }else if(dz == 1){
+                  Lat->H[i*Lat->Nsite + j] = abs(Lat->idx_k[i]-Lat->idx_k[j]) == 1 ? -hop_coef : 0.;
+                  if(abs(Lat->idx_k[i]-(Lat->idx_k[j]+Lat->L)) == 1){
+                      Lat->H[i*Lat->Nsite + j] += -hop_coef*cexp(I*kz*Lat->L*a);
+                  }
+                  if(abs(Lat->idx_k[i]-(Lat->idx_k[j]-Lat->L)) == 1){
+                      Lat->H[i*Lat->Nsite + j] += -hop_coef*cexp(-I*kz*Lat->L*a);
+                  }
+                }
+
               }
           }
        }
     }
-  //  print_H_idx(Lat);
- //   print_cmat(Lat->H,Lat->Nsite,Lat->Nsite);printf("------\n");
+    //print_H_idx(Lat);
+    //printf("(k_x,k_y,k_z) = (%5.2f, %5.2f, %5.2f) \n", kx, ky, kz);
+    //print_cmat(Lat->H,Lat->Nsite,Lat->Nsite);printf("------\n");
 }
 
 /**

@@ -2,17 +2,26 @@
 /* Vector-vector multiplication */
 #include<string.h>
 
-double vvmul(double* v1, double* v2, int dim){
-  double res = 0;
+double ddot(double *v1, double *v2, int dim){
+  double res = 0.;
   for(int i=0; i<dim; i++){
-    res += v1[i] * v2[i];
+      res += v1[i]*v2[i];
   }
   return res;
 }
 
+int idot(int *v1, int *v2, int dim){
+  int res = 0.;
+  for(int i=0; i<dim; i++){
+      res += v1[i]*v2[i];
+  }
+  return res;
+}
+
+
 /* transpose a matrix, input is destroyed */
 void transpose(double *mat, int dimr, int dimc){
-  double* mat_ori = malloc(sizeof(double)*dimr*dimc);
+  double* mat_ori = (double *)malloc(sizeof(double)*dimr*dimc);
   memcpy(mat_ori, mat, sizeof(double)*dimr*dimc);
   int i, j;
   for(int n=0; n<dimr*dimc; n++){
@@ -20,6 +29,7 @@ void transpose(double *mat, int dimr, int dimc){
     j = n%dimr;
     mat[n] = mat_ori[dimc*j + i];
   }
+  free(mat_ori);
 }
 
 void setzero(double *mat, int dimc, int dimr){

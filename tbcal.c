@@ -77,27 +77,16 @@ int main(int argc, char* argv[])
               setupHamiltonian(kx, ky, kz, A, W, En, Lat);
               zheev_("V", "L", &Lat->Nsite, Lat->H, &Lat->Nsite, e_k, work, &lwork, rwork, &info);
               //printing to files
-              if(ky==0. && kz==0.){
+              if(ky==0. && kz==0.){ //000 -> 100
                 fprintf(f1,"%8.3f", kx);
-                for(int j=0; j<Lat->Nsite; j++)fprintf(f1,"%10.5f", e_k[j]/2);
+                for(int j=0; j<Lat->Nsite; j++)fprintf(f1,"%10.5f", e_k[j]);
                 fprintf(f1,"\n");
               }
-              if(kz==0){
-                  fprintf(f2,"%8.3f %8.3f", kx, ky);
-                  for(int j=0; j<Lat->Nsite; j++)fprintf(f2,"%10.5f", e_k[j]);
-                  fprintf(f2,"\n");
-              }
-              fprintf(f3,"%8.3f %8.3f %8.3f", kx, ky, kz);
-              for(int j=0; j<Lat->Nsite; j++)fprintf(f3,"%10.5f", e_k[j]);
-              fprintf(f3,"\n");
-              //calculate G
-
-
           }
       }
-      fprintf(f2,"\n");fprintf(f3,"\n");
+    //  fprintf(f2,"\n");fprintf(f3,"\n");
   }
-  fclose(f1);fclose(f2);fclose(f3);
+  fclose(f1);//fclose(f2);fclose(f3);
   freeLattice(Lat);
   //freeEnergy(E);
   free(work); free(rwork); free(c_k); free(En);
