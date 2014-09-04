@@ -1,20 +1,20 @@
-# Description #
+# Description 
 
 This is Tight Binding Calculation for Simple Cubic lattice.
 
-# Requirements to compiling # 
-	1. gcc / icc (for icc & gcc < 4.0 are not yet tested)
-	2. openmp
-	3. lapack
-        4. gnuplot for plotting
+# Requirements to compiling  
+  1. gcc / icc (for icc & gcc < 4.0 are not yet tested)
+  2. openmp
+  3. lapack
+  4. gnuplot for plotting
 
-# Compiling program # 
+# Compiling program  
 $ make
 
-# Run program #
+# Run program 
 $ ./tbcal number_site_perdimension number_k_perdimension
 
 
 
-# Contributor # 
+# Contributor 
 Cica Gustiani
