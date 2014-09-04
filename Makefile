@@ -11,7 +11,7 @@ NAME      = tbcal
 .PHONY: clean 
 
 #parameter
-K = 1
+K = 50
 
 # check compiler
 ICC_PRESENT = $(shell which icc > /dev/null; echo $$?)
