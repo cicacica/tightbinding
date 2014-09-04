@@ -123,6 +123,20 @@ void setupHamiltonian(double kx, double ky, double kz, double a, double hop_coef
     //print_cmat(Lat->H,Lat->Nsite,Lat->Nsite);printf("------\n");
 }
 
+/* G(z) = 1/ (z - e_k) */
+double Greenf(double* z, double* c_k, int* dim, double* e_k)
+{
+  double dotp = 0.0;
+  for(int i=0; i<dim; i++){
+
+  }
+
+  return 0.;
+}
+
+
+
+
 /**
  Free memories of lattice 
 */
@@ -201,8 +215,6 @@ void print_cmat(_Complex double* matrix, int dimm, int dimn)
     printf("\n");
   }
 }
-
-
 
 /*Print H with index atom */
 void print_H_idx(struct lattice* Lat)

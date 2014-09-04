@@ -14,14 +14,8 @@
 #include "matvecop.h"
 #include "setup.h"
 
-double Greenf(double* z, double* c_k, int* dim, double* e_k);
 //LAPACK
-//void dsyev_( char*, char*, int*, double*, int*, double*, double*, int*, int* );
-//void cheev_(char*, char*, int*, _Complex double*, int*, double*, _Complex double*, int*, double*, int*);
 void zheev_(char*, char*, int*, _Complex double*, int*, double*, _Complex double*, int*, double*, int*);
-
-//Parameters 
-int thread = 2;
 
 int Lsite;      //Number of site in one dimension, in a unit cell
 int N_k; //The grid number of K
@@ -40,10 +34,11 @@ int main(int argc, char* argv[])
       Lsite = atoi(argv[1]);
       N_k = atoi(argv[2]);
   }
+
+  omp_set_num_threads(4);
+
   /* Tic */
     double start = omp_get_wtime();
-
-  omp_set_num_threads(thread);
   struct lattice *Lat = malloc(sizeof(struct lattice));
   setupLattice(Lat, Lsite);
   setupAtomConf(Lat->conf, Lat->Nsite);
@@ -52,7 +47,6 @@ int main(int argc, char* argv[])
   double kx = 0., ky = 0., kz = 0.;
   double dk = ((6*PI/(Lsite*A))+1)/N_k;// (end - init + 1)/grid
   Lat->stat = 1;
-
 
   /*now printing part*/
   char fname1[20], fname2[20], fname3[20];
@@ -67,17 +61,21 @@ int main(int argc, char* argv[])
   //struct energy *E = malloc(sizeof(struct energy));
   //setupEnergy(E, Lat->Nsite,N_k);
   //get basis and eigen energy
-  double* c_k = (double*)malloc(sizeof(double)*Lat->Nsite*Lat->Nsite);
-                 memcpy(c_k,Lat->H,sizeof(double)*Lat->Nsite*Lat->Nsite);
-  double* e_k = (double*)malloc(sizeof(double)*Lat->Nsite);
-  int lwork = Lat->Nsite*Lat->Nsite;
-  double* work = (_Complex double*)malloc(sizeof(_Complex double)*lwork);
-  double* rwork = (_Complex double*)malloc(sizeof(_Complex double)*(3*Lat->Nsite-2));
-  //double* Gk = (_Complex double*)malloc(sizeof(_Complex double)*N_k*N_k*N_k);
-  int info;
   //int k=0;
+
+  double* c_k, e_k;
+  _Complex double* work, rwork;
+  int lwork, info;
   int N12 = (int)N_k/2;
- #pragma omp parallel for
+  #pragma omp parallel private(c_k, e_k, work, rwork, info)
+  {
+    c_k = (double*)malloc(sizeof(double)*Lat->Nsite*Lat->Nsite);
+                   memcpy(c_k,Lat->H,sizeof(double)*Lat->Nsite*Lat->Nsite);
+    e_k = (double*)malloc(sizeof(double)*Lat->Nsite);
+    lwork = Lat->Nsite*Lat->Nsite;
+    work = (_Complex double*)malloc(sizeof(_Complex double)*lwork);
+    rwork = (_Complex double*)malloc(sizeof(_Complex double)*(3*Lat->Nsite-2));
+  #pragma omp for
   for(int k_x=0; k_x<N_k; k_x++){
       for(int k_y=0; k_y<N_k; k_y++){
           for(int k_z=0; k_z<N_k; k_z++){
@@ -85,7 +83,7 @@ int main(int argc, char* argv[])
               setupHamiltonian(kx, ky, kz, A, W, En, Lat);
               zheev_("V", "L", &Lat->Nsite, Lat->H, &Lat->Nsite, e_k, work, &lwork, rwork, &info);
               //printing to files
-              if(ky==0. && kz==0.){ //000 -> 100
+              /*if(ky==0. && kz==0.){ //000 -> 100
                 fprintf(f1,"%8.3f", kx);
                 for(int j=0; j<Lat->Nsite; j++)fprintf(f1,"%10.5f", e_k[j]);
                 fprintf(f1,"\n");
@@ -99,32 +97,25 @@ int main(int argc, char* argv[])
                   fprintf(f2,"%8.3f", sqrt(kx*kx+ky*ky));
                   for(int j=0; j<Lat->Nsite; j++) fprintf(f2,"%10.5f", e_k[j]);
                   fprintf(f2,"\n");
-              }
+              }*/
 
           }
       }
   }
+  #pragma omp barrier
+  free(work); free(rwork); free(c_k); free(En);
+}
   fclose(f1);fclose(f3);fclose(f2);
   freeLattice(Lat);
   //freeEnergy(E);
-  free(work); free(rwork); free(c_k); free(En);
   /* Toc */
   double end = omp_get_wtime();
   printf("Elapsed time: %g\n", end-start);
-  printf("Number of thread: %i\n", omp_get_num_threads());
-  return 0;
-}
-
-
-/* G(z) = 1/ (z - e_k) */
-double Greenf(double* z, double* c_k, int* dim, double* e_k)
-{
-  double dotp = 0.0;
-  for(int i=0; i<dim; i++){
-
+  {
+   #pragma omp parallel
+    printf("Number of thread: %i\n", omp_get_num_threads());
   }
-
-  return 0.;
+  return 0;
 }
 
 
