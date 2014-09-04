@@ -3,7 +3,7 @@
 # after, replace .c to .o, we need list for objects 
 CSOURCES := ${wildcard *.c}
 COBJECTS := ${patsubst %.c,%.o,${CSOURCES}}   
-FLAGS     = -g  -Wall -O -cpp
+FLAGS     = -g  -O -cpp
 LIBS      = -llapack -pg -fopenmp
 CC        = 
 NAME      = tbcal
@@ -11,7 +11,7 @@ NAME      = tbcal
 .PHONY: clean 
 
 #parameter
-K = 20
+K = 100
 
 # check compiler
 ICC_PRESENT = $(shell which icc > /dev/null; echo $$?)
