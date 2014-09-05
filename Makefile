@@ -3,7 +3,7 @@
 # after, replace .c to .o, we need list for objects 
 CSOURCES := ${wildcard *.c}
 COBJECTS := ${patsubst %.c,%.o,${CSOURCES}}   
-FLAGS     = -g  -O -cpp -Wimplicit-function-declaration
+FLAGS     = -g  -O -cpp -Wall
 LIBS      = -llapack -pg -fopenmp
 CC        = 
 NAME      = tbcal
@@ -35,7 +35,8 @@ endif
 	${CC} -o $@ $< ${FLAGS} ${LIBS} -c
 
 all : ${COBJECTS}
-	${CC} -o ${NAME} $^ ${LIBS} -lm && ./tbcal 1 ${K} && ./tbcal 2 ${K}  
+	${CC} -o ${NAME} $^ ${LIBS} -lm && ./tbcal 1 ${K} && ./tbcal 2 ${K}  && ./tbcal 3 ${K}  
+	
 
 clean : ${COBJECTS}
 	rm $^	
