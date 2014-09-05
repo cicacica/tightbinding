@@ -11,7 +11,7 @@ NAME      = tbcal
 .PHONY: clean 
 
 #parameter
-K = 20
+K = 4
 
 # check compiler
 ICC_PRESENT = $(shell which icc > /dev/null; echo $$?)
@@ -35,7 +35,7 @@ endif
 	${CC} -o $@ $< ${FLAGS} ${LIBS} -c
 
 all : ${COBJECTS}
-	${CC} -o ${NAME} $^ ${LIBS} -lm && ./tbcal 1 ${K} && ./tbcal 2 ${K}  && ./tbcal 3 ${K}  
+	${CC} -o ${NAME} $^ ${LIBS} -lm && ./tbcal 1 ${K} && ./tbcal 2 ${K}  && ./tbcal 4 ${K}  
 	
 
 clean : ${COBJECTS}
