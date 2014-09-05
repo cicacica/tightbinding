@@ -25,7 +25,6 @@ void setupEnergy(struct energy *E, int lsite, int Nk);
 void confLattice(struct lattice *Lat);
 void setupAtomConf(char *conf, int site);
 void setupHamiltonian(double kx, double ky, double kz, double a, double hop_coef, double* E, struct lattice* Lat);
-double Greenf(double* z, double* c_k, int* dim, double* e_k);
 void freeLattice(struct lattice *Lat);
 void freeEnergy(struct energy *E);
 void print_idx(struct lattice* Lat);

@@ -8,7 +8,7 @@ set style line 1 lt rgb "red" lw 3
 set style line 2 lt rgb "violet" lw 3
 set style line 3 lt rgb "green" lw 3
 set style line 4 lt rgb "blue" lw 3
-set xrange [0:5.4414]
+set xrange [0:3.1416]
 set size 0.5,1
 
 set output "p100.ps"

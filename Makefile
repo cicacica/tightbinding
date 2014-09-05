@@ -3,7 +3,7 @@
 # after, replace .c to .o, we need list for objects 
 CSOURCES := ${wildcard *.c}
 COBJECTS := ${patsubst %.c,%.o,${CSOURCES}}   
-FLAGS     = -g  -O -cpp
+FLAGS     = -g  -O -cpp -Wimplicit-function-declaration
 LIBS      = -llapack -pg -fopenmp
 CC        = 
 NAME      = tbcal
@@ -11,7 +11,7 @@ NAME      = tbcal
 .PHONY: clean 
 
 #parameter
-K = 100
+K = 1
 
 # check compiler
 ICC_PRESENT = $(shell which icc > /dev/null; echo $$?)
@@ -35,7 +35,7 @@ endif
 	${CC} -o $@ $< ${FLAGS} ${LIBS} -c
 
 all : ${COBJECTS}
-	${CC} -o ${NAME} $^ ${LIBS} -lm && ./tbcal 1 ${K} && ./tbcal 2 ${K} && ./tbcal 3 ${K} &&  ./plot1.plt
+	${CC} -o ${NAME} $^ ${LIBS} -lm && ./tbcal 1 ${K} && ./tbcal 2 ${K}  
 
 clean : ${COBJECTS}
 	rm $^	
