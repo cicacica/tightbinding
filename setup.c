@@ -12,7 +12,6 @@
 #include "green.h"
 #include "setup.h"
 
-
 /**
 * @param Lat The lattice structure  
 * @param L The size of supercell 
@@ -40,7 +39,6 @@ void setupEnergy(struct energy *E, int lsite, int Nk){
   E->ky = (double*) malloc(sizeof(double)*E->Nk*E->Ne);
   E->kz = (double*) malloc(sizeof(double)*E->Nk*E->Ne);
 }
-
 
 /*
  Setup configuration of lattice. Map configuration from 3D lattice to one single number   
@@ -119,9 +117,6 @@ void setupHamiltonian(double kx, double ky, double kz, double a, double hop_coef
           }
        }
     }
-    //print_H_idx(Lat);
-    //printf("(k_x,k_y,k_z) = (%5.2f, %5.2f, %5.2f) \n", kx, ky, kz);
-    //print_cmat(Lat->H,Lat->Nsite,Lat->Nsite);printf("------\n");
 }
 
 /**
@@ -161,8 +156,6 @@ void freeEnergy(struct energy *E)
     exit(1);
   }
 } 
-
-
 
 //PRINTING
 /*Print index */

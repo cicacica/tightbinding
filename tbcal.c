@@ -34,11 +34,10 @@ int main(int argc, char* argv[])
       return -1;
   }else{
       Lsite = atoi(argv[1]);
-      N_k = atoi(argv[2]);
-      if(N_k%2 == 0)N_k+=1; //must be odd number for simpson's integration
+      N_k = atoi(argv[2])/Lsite;
   }
 
-  omp_set_num_threads(1);
+  omp_set_num_threads(8);
 
   /* Tic */
   double start = omp_get_wtime();
@@ -67,15 +66,17 @@ int main(int argc, char* argv[])
   double* e_k;
   _Complex double* work;
   _Complex double* G_k;
-  _Complex double* Gtt;
   double* rwork;
-  int lwork = Lat->Nsite*Lat->Nsite;
+  int lwork;
   int info;
   int N12 = (int)N_k/2;
   double kx = 0., ky = 0., kz = 0.;
-  double V_BZ = pow(2*PI/(Lsite*A),3);
-  double simpson_coef;
-#pragma omp parallel private(Lat, e_k, G_k, simpson, work, rwork, lwork, info, kx, ky, kz) shared(En, Zn)
+  double Vbz_inv = 1./pow(2*PI/(Lsite*A),3);
+  double weight_int = pow((dk/N_k),3);
+  double kR;
+  _Complex double* Gtt = (_Complex double *)malloc(sizeof(_Complex double)*pow(Lsite,6));
+  csetzero(Gtt, Lsite*Lsite*Lsite, Lsite*Lsite*Lsite);
+#pragma omp parallel private(Lat, e_k, G_k, work, rwork, lwork, info, kx, ky, kz, kR) shared(En, Zn, Gtt)
 {
     if(omp_get_thread_num()== 0){
         printf("Executing for %i atoms per unit cell .................\n", Lsite*Lsite*Lsite);
@@ -88,7 +89,6 @@ int main(int argc, char* argv[])
     work = (_Complex double *)malloc(sizeof(_Complex double)*lwork);
     rwork = (double *)malloc(sizeof(double)*(3*Lat->Nsite-2));
     G_k = (_Complex double *)malloc(sizeof(_Complex double)*Lat->Nsite*Lat->Nsite);
-    Gtt = (_Complex double *)malloc(sizeof(_Complex double)*Lat->Nsite*Lat->Nsite);
 #pragma omp for
     for(int k_x=0; k_x<N_k; k_x++){
         for(int k_y=0; k_y<N_k; k_y++){
@@ -115,11 +115,19 @@ int main(int argc, char* argv[])
                       fprintf(f2,"\n");
                   }
 }
-G_sum(G_k, e_k, Zn, Lat->Nsite, Lat->H);
-//calculate G_k
-
-
-
+    G_sum(G_k, e_k, Zn, Lat->Nsite, Lat->H);
+#pragma omp critical
+{
+  if(k_x < N_k-1 && k_y < N_k-1 && k_z < N_k-1){ //omitting the point 2*PI/L
+      for(int i=0; i<Lat->Nsite; i++){
+        for(int j=0; j<Lat->Nsite; j++){
+            kR = kx*(Lat->idx_i[i]-Lat->idx_i[j]) + ky*(Lat->idx_j[i]-Lat->idx_j[j])+kz*(Lat->idx_k[i]-Lat->idx_k[j]);
+            Gtt[i*Lat->Nsite+j] = Gtt[i*Lat->Nsite+j] + G_k[i*Lat->Nsite+j]*cexp(I*kR)*weight_int;
+            printf("%f, %f, %f, %f \n", cimag(Gtt[i*Lat->Nsite+j]), creal(G_k[i*Lat->Nsite+j]), kR, cexp(I*kR)*weight_int*Vbz_inv );
+        }
+      }
+  }
+}
             }
         }
     }
@@ -128,7 +136,8 @@ G_sum(G_k, e_k, Zn, Lat->Nsite, Lat->H);
   free(work); free(rwork);
   freeLattice(Lat);
 }
-  free(En);
+  print_cmat(Gtt, Lsite*Lsite*Lsite, Lsite*Lsite*Lsite);
+  free(En);free(Gtt);
   fclose(f1);fclose(f3);fclose(f2);
   /* Toc */
   double end = omp_get_wtime();
