@@ -21,10 +21,10 @@ void zheev_(char*, char*, int*, _Complex double*, int*, double*, _Complex double
 double W0  = 0.5;    //Hopping coefficient
 double A   = 1.0;    //Periodicity
 double e0  = 2.0;    //Energy
-double gamm    = 5e-2;  //gamma
+double gamm    = 5e-1;  //gamma
 int Rg[3]      = {0, 0, 0}; //R for expansion G
-double e_range[2] = {-3,5};
-int e_mesh = 100;
+double e_range[2] = {-10,10};
+int e_mesh = 1000;
 
 int main(int argc, char* argv[])
 {
@@ -143,7 +143,7 @@ int main(int argc, char* argv[])
     freeLattice(Lat);
 }
 
-  free(En);free(Zn);
+  free(En);free(Zn);free(atomconf);
   fclose(f1);fclose(f3);fclose(f2);fclose(fdos);
 #pragma omp parallel
 {
