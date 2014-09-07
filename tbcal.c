@@ -21,10 +21,10 @@ void zheev_(char*, char*, int*, _Complex double*, int*, double*, _Complex double
 double W0  = 0.5;    //Hopping coefficient
 double A   = 1.0;    //Periodicity
 double e0  = 2.0;    //Energy
-double gamm    = 5e-1;  //gamma
+double gamm    = 5e-2;  //gamma
 int Rg[3]      = {0, 0, 0}; //R for expansion G
 double e_range[2] = {-10,10};
-int e_mesh = 10;
+int e_mesh = 100;
 
 int main(int argc, char* argv[])
 {
@@ -111,7 +111,7 @@ int main(int argc, char* argv[])
                   setupHamiltonian(kx, ky, kz, A, W0, En, Lat);
                   zheev_("V", "L", &Lat->Nsite, Lat->H, &Lat->Nsite, e_k, work, &lwork, rwork, &info);
                   G_sum(G_k, e_k, Zn[i], Lat->Nsite, Lat->H);
-                    Gtt[0] += weight_int*G_k[0]*Vbz_inv;
+                    Gtt[0] -= weight_int*G_k[0]*Vbz_inv/PI;
                     //printing to files
                     if(k_y == N12 && k_z == N12){ //000 -> 100
                       fprintf(f1,"%8.3f", kx);
@@ -133,7 +133,7 @@ int main(int argc, char* argv[])
       }
 #pragma omp critical (dos)
 {
-  fprintf(fdos,"%10.4f%5s",Zn[i],""); fprintf(fdos, "%g\n",-cimag(Gtt[0])/PI);
+  fprintf(fdos,"%10.4f%5s",Zn[i],""); fprintf(fdos, "%g\n", cimag(Gtt[0]));
 }
     }
 #pragma omp barrier
