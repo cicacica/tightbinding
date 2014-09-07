@@ -4,14 +4,14 @@
 CSOURCES := ${wildcard *.c}
 COBJECTS := ${patsubst %.c,%.o,${CSOURCES}}   
 FLAGS     = -g  -O -cpp -Wall
-LIBS      = -llapack -pg -fopenmp
+LIBS      = -llapack -pg 
 CC        = 
 NAME      = tbcal
 # the rule that doesn't make target
 .PHONY: clean 
 
 #parameter
-K = 4
+K = 80
 
 # check compiler
 ICC_PRESENT = $(shell which icc > /dev/null; echo $$?)
@@ -35,7 +35,7 @@ endif
 	${CC} -o $@ $< ${FLAGS} ${LIBS} -c
 
 all : ${COBJECTS}
-	${CC} -o ${NAME} $^ ${LIBS} -lm && ./tbcal 1 ${K} && ./tbcal 2 ${K}  && ./tbcal 4 ${K}  
+	${CC} -o ${NAME} $^ ${LIBS} -lm && ./tbcal 1 ${K} 
 	
 
 clean : ${COBJECTS}

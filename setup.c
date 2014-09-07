@@ -184,12 +184,14 @@ void print_mat(double* matrix, int dimm, int dimn)
 
 void print_cmat(_Complex double* matrix, int dimm, int dimn)
 {
+  char sign;
   for(int i=0; i<dimm; i++){
     for(int j=0; j<dimn; j++){
-        if(cimag(matrix[dimn*i+j]) != 0.0){
-            printf("%10.4f + %5.3fi",creal(matrix[dimn*i+j]),cimag(matrix[dimn*i+j]) );
+        if(cimag(matrix[dimn*i+j]) != 0.){
+            sign = cimag(matrix[dimn*i+j]) < 0 ? '-' : '+';
+            printf("%9.4f%1ci%g",creal(matrix[dimn*i+j]),sign,abs(cimag(matrix[dimn*i+j])) );
         }else{
-            printf("%12.5f",creal(matrix[dimn*i+j]));
+            printf("%16.4f",creal(matrix[dimn*i+j]));
         }
     }
     printf("\n");
