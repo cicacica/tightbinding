@@ -37,6 +37,5 @@ endif
 all : ${COBJECTS}
 	${CC} -o ${NAME} $^ ${LIBS} -lm
 	
-
 clean : ${COBJECTS}
-	rm $^	
+	rm $^	*.out

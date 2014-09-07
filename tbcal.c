@@ -24,7 +24,7 @@ double e0  = 2.0;    //Energy
 double gamm    = 5e-1;  //gamma
 int Rg[3]      = {0, 0, 0}; //R for expansion G
 double e_range[2] = {-10,10};
-int e_mesh = 1000;
+int e_mesh = 10;
 
 int main(int argc, char* argv[])
 {
@@ -57,9 +57,9 @@ int main(int argc, char* argv[])
   /*now printing part*/
   char fname1[20], fname2[20], fname3[20];
   char str_lsite[2]; sprintf(str_lsite,"%d",Lsite);
-  strcpy(fname1,"b100-");strcat(fname1,str_lsite);strcat(fname1,".dat");
-  strcpy(fname2,"b110-");strcat(fname2,str_lsite);strcat(fname2,".dat");
-  strcpy(fname3,"b111-");strcat(fname3,str_lsite);strcat(fname3,".dat");
+  strcpy(fname1,"outdata/b100-");strcat(fname1,str_lsite);strcat(fname1,".dat");
+  strcpy(fname2,"outdata/b110-");strcat(fname2,str_lsite);strcat(fname2,".dat");
+  strcpy(fname3,"outdata/b111-");strcat(fname3,str_lsite);strcat(fname3,".dat");
   FILE *f1 = fopen(fname1, "w");
   FILE *f2 = fopen(fname2, "w");
   FILE *f3 = fopen(fname3, "w");
@@ -88,7 +88,7 @@ int main(int argc, char* argv[])
       printf("Number of thread: %i\n", omp_get_num_threads());
   }
 }
-  FILE *fdos = fopen("at0.dos", "w");
+  FILE *fdos = fopen("outdata/dos-0.dat", "w");
 #pragma omp parallel private(Lat, e_k, G_k, Gtt, work, rwork, info, kx, ky, kz) shared(En, Zn)
 {
     Lat = (struct lattice *)malloc(sizeof(struct lattice));

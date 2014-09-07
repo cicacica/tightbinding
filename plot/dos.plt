@@ -13,6 +13,6 @@ set size 0.5,1
 
 set output "dos-0.ps"
 set xlabel "E"
-plot 'at0.dos' u 1:2 w l ls 1 smooth unique
+plot '../outdata/dos-0.dat' u 1:2 w l ls 1 smooth unique
 unset output
 
