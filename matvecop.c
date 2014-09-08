@@ -19,6 +19,7 @@ void transpose(double *mat, int dimr, int dimc){
     j = n%dimr;
     mat[n] = mat_ori[dimc*j + i];
   }
+  free(mat_ori);
 }
 
 /* transpose a matrix, input is destroyed */
@@ -31,6 +32,7 @@ void ctranspose(_Complex double *mat, int dimr, int dimc){
     j = n%dimr;
     mat[n] = mat_ori[dimc*j + i];
   }
+  free(mat_ori);
 }
 
 

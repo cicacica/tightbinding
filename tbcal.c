@@ -21,11 +21,11 @@ void zheev_(char*, char*, int*, _Complex double*, int*, double*, _Complex double
 double W0  = 0.5;    //Hopping coefficient
 double A   = 1.0;    //Periodicity
 double e0  = 2.0;    //Energy
-double gamm    = 5e-2;  //gamma
-int Rg[3]      = {0, 0, 0}; //R for expansion G
-double e_range[2] = {-10,10};
-int e_mesh = 100;
-
+double e_imp = 1.8;  //Impurity energy
+double gamm    = 1e-1;  //gamma
+int Rg[3]      = {10, 10, 10}; //R for expansion G
+double e_range[2] = {-3,3};
+int e_mesh = 5;
 int main(int argc, char* argv[])
 {
   int Lsite; //Number of site in one dimension, in a unit cell
@@ -44,12 +44,18 @@ int main(int argc, char* argv[])
   double start = omp_get_wtime();
 
   double* En =(double *) malloc(sizeof(double)*Lsite*Lsite*Lsite);
-  _Complex double* Zn =(_Complex double *) malloc(sizeof(_Complex double)*e_mesh);
+  _Complex double* Zn =(_Complex double *) malloc(sizeof(_Complex double)*(e_mesh+5));
   double dk = (2*PI/(Lsite*A))/(N_k-1);
   double de = (e_range[1] - e_range[0])/(e_mesh-1);
 
   for(int i=0; i<Lsite*Lsite*Lsite; i++) En[i] = e0;
   for(int i=0; i<e_mesh; i++) Zn[i] = e_range[0] + i*de + I*gamm;
+  //add more points: energy of interest
+  Zn[e_mesh]   = -0.5 + I*gamm;
+  Zn[e_mesh+1] = 0.0 + I*gamm;
+  Zn[e_mesh+2] = 0.5 + I*gamm;
+  Zn[e_mesh+3] = 1.0 + I*gamm;
+  Zn[e_mesh+4] = 2.0 + I*gamm;
 
   char* atomconf = (char *) malloc(sizeof(char)*Lsite*Lsite*Lsite);
   setupAtomConf(atomconf, Lsite*Lsite*Lsite);
@@ -75,13 +81,14 @@ int main(int argc, char* argv[])
   double kx = 0., ky = 0., kz = 0.;
   double Vbz_inv = pow(0.5*Lsite*A/PI,3);
   double weight_int = pow((dk/N_k),1);
+  _Complex double* G0_tt;
   _Complex double* Gtt;
 
   /*Printing*/
   printf("Executing for %i atoms per unit cell .................\n", Lsite*Lsite*Lsite);
   printf("Lattice size: %i x %i x %i\n", Lsite, Lsite, Lsite);
   printf("Number of K_points: %i x %i x %i\n", N_k, N_k, N_k);
-  printf("Size of energy mesh: %g ", de);
+  printf("Size of energy mesh: %g\n", de);
 #pragma omp parallel
 {
   if(omp_get_thread_num()== 0){
@@ -89,7 +96,7 @@ int main(int argc, char* argv[])
   }
 }
   FILE *fdos = fopen("outdata/dos-0.dat", "w");
-#pragma omp parallel private(Lat, e_k, G_k, Gtt, work, rwork, info, kx, ky, kz) shared(En, Zn)
+#pragma omp parallel private(Lat, e_k, G_k, G0_tt, work, rwork, info, kx, ky, kz) shared(En, Zn)
 {
     Lat = (struct lattice *)malloc(sizeof(struct lattice));
     setupLattice(Lat, Lsite);
@@ -98,10 +105,12 @@ int main(int argc, char* argv[])
     work = (_Complex double *)malloc(sizeof(_Complex double)*lwork);
     rwork = (double *)malloc(sizeof(double)*(3*Lat->Nsite-2));
     G_k = (_Complex double *)malloc(sizeof(_Complex double)*Lat->Nsite*Lat->Nsite);
-    Gtt = (_Complex double *)malloc(sizeof(_Complex double)*(Rg[0]+1)*(Rg[1]+1)*(Rg[2]+1)*Lat->Nsite*Lat->Nsite);
+    G0_tt = (_Complex double *)malloc(sizeof(_Complex double)*3*(Rg[0]+1)*(Rg[1]+1)*(Rg[2]+1));
+    int R;
+    double dG_RR;
 #pragma omp for
-    for(int i=0; i<e_mesh; i++){
-      csetzero(Gtt, Lat->Nsite, (Rg[0]+1)*(Rg[1]+1)*(Rg[2]+1)*Lat->Nsite);
+    for(int i=0; i<(e_mesh+5); i++){
+      csetzero(G0_tt, (Rg[0]+1)*(Rg[1]+1)*(Rg[2]+1) , 3);
       for(int k_x=0; k_x<N_k; k_x++){
           for(int k_y=0; k_y<N_k; k_y++){
               for(int k_z=0; k_z<N_k; k_z++){
@@ -110,36 +119,61 @@ int main(int argc, char* argv[])
                   kz = k_z*dk - PI/(Lsite*A);
                   setupHamiltonian(kx, ky, kz, A, W0, En, Lat);
                   zheev_("V", "L", &Lat->Nsite, Lat->H, &Lat->Nsite, e_k, work, &lwork, rwork, &info);
+                  //print band structure
+                  if(i == 0){
+                      if(k_y == N12 && k_z == N12){ //000 -> 100
+                        fprintf(f1,"%8.3f", kx);
+                        for(int j=0; j<Lat->Nsite; j++)fprintf(f1,"%10.5f", e_k[j]);
+                        fprintf(f1,"\n");
+                      }
+                      if((k_x == k_y) && k_y == k_z){
+                          fprintf(f3,"%8.3f", sqrt(kx*kx+ky*ky+kz*kz));
+                          for(int j=0; j<Lat->Nsite; j++) fprintf(f3,"%10.5f", e_k[j]);
+                          fprintf(f3,"\n");
+                      }
+                      if(k_z == 0 && k_x == k_y){
+                          fprintf(f2,"%8.3f", sqrt(kx*kx+ky*ky));
+                          for(int j=0; j<Lat->Nsite; j++) fprintf(f2,"%10.5f", e_k[j]);
+                          fprintf(f2,"\n");
+                      }
+                  }
+                  //Sum all over degenerate eigenvectors
                   G_sum(G_k, e_k, Zn[i], Lat->Nsite, Lat->H);
-                    Gtt[0] -= weight_int*G_k[0]*Vbz_inv/PI;
-                    //printing to files
-                    if(k_y == N12 && k_z == N12){ //000 -> 100
-                      fprintf(f1,"%8.3f", kx);
-                      for(int j=0; j<Lat->Nsite; j++)fprintf(f1,"%10.5f", e_k[j]);
-                      fprintf(f1,"\n");
+                  //Integrate through 3D k space of G_k
+                  R = 0;
+                  for(int r1=0; r1<Rg[0]; r1++){
+                    for(int r2=0; r2<Rg[1]; r2++){
+                      for(int r3=0; r3<Rg[2]; r3++){
+                          G0_tt[R*3 + 0] = sqrt(r1*r1+r2*r2+r3*r3)*A;
+                          G0_tt[R*3 + 1] -= weight_int*G_k[0]*Vbz_inv/PI; //G_00
+                          G0_tt[R*3 + 2] -= weight_int*G_k[0]*Vbz_inv*cexp(I*(k_x+r1)*(k_y+r2)*(k_z+r3)*A)/PI; //G_G_0R
+                          R++;
+                      }
                     }
-                    if((k_x == k_y) && k_y == k_z){
-                        fprintf(f3,"%8.3f", sqrt(kx*kx+ky*ky+kz*kz));
-                        for(int j=0; j<Lat->Nsite; j++) fprintf(f3,"%10.5f", e_k[j]);
-                        fprintf(f3,"\n");
-                    }
-                    if(k_z == 0 && k_x == k_y){
-                        fprintf(f2,"%8.3f", sqrt(kx*kx+ky*ky));
-                        for(int j=0; j<Lat->Nsite; j++) fprintf(f2,"%10.5f", e_k[j]);
-                        fprintf(f2,"\n");
-                    }
-              }
-          }
-      }
-#pragma omp critical (dos)
+                  }
+            }
+         }
+      } //end of loop k
+#pragma omp critical (dos) //write density of states
 {
-  fprintf(fdos,"%10.4f%5s",Zn[i],""); fprintf(fdos, "%g\n", cimag(Gtt[0]));
+  if(i >= e_mesh){
+      char fname[20];
+      char str_i[2]; sprintf(str_i,"%d", i - e_mesh );
+      strcpy(fname,"outdata/ddos-");strcat(fname,str_i);strcat(fname,".dat");
+      FILE *f = fopen(fname, "w");
+      for(int r1=0;  r1<R; r1++){ //plot G_RR
+         dG_RR = -cimag(G0_tt[r1*3+2]*(e_imp - e0)*G0_tt[r1*3+2]/(1-G0_tt[r1*3+1]*(e_imp - e0)))/PI;
+         fprintf(f, "%10.4f%5s", G0_tt[r1*3],"");  fprintf(f, "%g\n", dG_RR);
+      }
+      fclose(f);
+  }
+  fprintf(fdos,"%10.4f%5s",Zn[i],""); fprintf(fdos, "%g\n", cimag(G0_tt[0])); //dos of atom 0
 }
     }
-#pragma omp barrier
+
     Lat->stat = 1;
     free(work); free(rwork);free(e_k);
-    free(Gtt); free(G_k);
+    free(G0_tt); free(G_k);
     freeLattice(Lat);
 }
 

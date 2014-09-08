@@ -35,7 +35,7 @@ endif
 	${CC} -o $@ $< ${FLAGS} ${LIBS} -c
 
 all : ${COBJECTS}
-	${CC} -o ${NAME} $^ ${LIBS} -lm
+	${CC} -o ${NAME} $^ ${LIBS} -lm && ./tbcal 4 ${K}
 	
 clean : ${COBJECTS}
 	rm $^	*.out
