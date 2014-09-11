@@ -1,14 +1,6 @@
 /* Matrix and vector operations */
 /* Vector-vector multiplication */
 
-double vvmul(double* v1, double* v2, int dim){
-  double res = 0;
-  for(int i=0; i<dim; i++){
-    res += v1[i] * v2[i];
-  }
-  return res;
-}
-
 /* transpose a matrix, input is destroyed */
 void transpose(double *mat, int dimr, int dimc){
   double* mat_ori = malloc(sizeof(double)*dimr*dimc);
@@ -43,8 +35,9 @@ void setzero(double *mat, int dimc, int dimr){
 }
 
 void csetzero(_Complex double *mat, int dimc, int dimr){
-  for(int i=0; i<dimc*dimr; i++){
-      mat[i] = 0.0 + 0.0i;
+  int size = dimc*dimr;
+  for(int i=0; i<size; i++){
+      mat[i] = 0.0;
   }
 }
 
