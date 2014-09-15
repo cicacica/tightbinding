@@ -17,6 +17,7 @@
 
 //LAPACK
 void zheev_(char*, char*, int*, _Complex double*, int*, double*, _Complex double*, int*, double*, int*);
+void progress(int i, int n_thread);
 
 double W0  = 0.5;    //Hopping coefficient
 double A   = 1.0;    //Periodicity
@@ -27,10 +28,10 @@ int e_mesh = 100;
 
 int main(int argc, char* argv[])
 {
-  int Lsite = 5; //Number of site in one dimension, in a unit cell
+  int Lsite = 10; //Number of site in one dimension, in a unit cell
   int N_k = 1;   //The grid number of K
 
-  omp_set_num_threads(8);
+  omp_set_num_threads(4);
 
   /* Tic */
   double start = omp_get_wtime();
@@ -45,7 +46,6 @@ int main(int argc, char* argv[])
   int lwork = pow(Lsite,6);
   int info;
   double Vbz_inv = pow(0.5*Lsite*A/PI,3);
-  int n_thread;
 
    FILE *fdos = fopen("dos.dat", "w");
    struct lattice* Lat = (struct lattice *)malloc(sizeof(struct lattice));
@@ -56,12 +56,12 @@ int main(int argc, char* argv[])
    double* rwork = (double *)malloc(sizeof(double)*(3*Lat->Nsite-2));
    setupHamiltonian(0., 0., 0., A, W0, En, Lat);
    zheev_("V", "L", &Lat->Nsite, Lat->H, &Lat->Nsite, e_k, work, &lwork, rwork, &info);
+   Lat->stat = 1;
    free(En);
 
 #pragma omp parallel
 {
   if(omp_get_thread_num()== 0){
-      n_thread = e_mesh/omp_get_num_threads();
       printf("Number of thread: %i\n", omp_get_num_threads());
   }
 }
@@ -74,17 +74,17 @@ int main(int argc, char* argv[])
   _Complex double* Gtt;
   _Complex double* G_k;
   _Complex double* H_k;
+  int done=0;
 #pragma omp parallel private(G_k, Gtt, H_k) shared(Zn, Lat, e_k)
 {
 H_k = (_Complex double *)malloc(sizeof(_Complex double)*Lat->Nsite*Lat->Nsite);
-memcpy(H_k, Lat->H, sizeof(_Complex double)*Lat->Nsite*Lat->Nsite); //eigenvalue
+memcpy(H_k, Lat->H, sizeof(_Complex double)*Lat->Nsite*Lat->Nsite); //eigenfunctions
 G_k = (_Complex double *)malloc(sizeof(_Complex double)*Lat->Nsite*Lat->Nsite);
 Gtt = (_Complex double *)malloc(sizeof(_Complex double)*Lat->Nsite);
-#pragma omp for
+double n_r;
+#pragma omp for reduction(+ : done)
     for(int i=0; i<e_mesh; i++){
-        if(omp_get_thread_num() == 0 ){
-           progress(i, n_thread);
-        }
+      if(omp_get_thread_num() == 0 )progress(done,omp_get_num_threads());
       G_sum(G_k, e_k, Zn[i], Lat->Nsite, H_k);
       for(int n=0; n<Lat->Nsite; n++){
           Gtt[n] = G_k[n]*Vbz_inv;
@@ -93,14 +93,15 @@ Gtt = (_Complex double *)malloc(sizeof(_Complex double)*Lat->Nsite);
       {
             fprintf(fdos,"%10.4f%5s",creal(Zn[i]),"");
             for(int n=0; n<Lat->Nsite; n++){
-                fprintf(fdos, "%15.5g",-cimag(Gtt[n])/PI);
+                n_r = gamm/(PI*pow((e_k[n]-creal(Zn[i])),2)+gamm*gamm);
+                fprintf(fdos, "%15.5g", n_r);
             }
             fprintf(fdos, "\n");
       }
+      done++;
     }
    free(Gtt); free(G_k);free(H_k);
 }
-  Lat->stat = 1;
   free(work); free(rwork);free(e_k);
   freeLattice(Lat);
   free(Zn);
@@ -120,9 +121,8 @@ Gtt = (_Complex double *)malloc(sizeof(_Complex double)*Lat->Nsite);
 
 
 void progress(int i, int n_thread){
-  printf("%i, %i", i, n_thread);
-  if(i % 4 == 0){
-      printf("progress: %i %  \n",i/n_thread/e_mesh);
+  if(i % 10 == 0){
+      printf("progress: %i %  \n", i*n_thread );
   }
 }
 

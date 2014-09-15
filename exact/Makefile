@@ -32,7 +32,7 @@ endif
 	${CC} -o $@ $< ${FLAGS} ${LIBS} -c
 
 all : ${COBJECTS}
-	${CC} -o ${NAME} $^ ${LIBS} -lm && ./deltaN
+	${CC} -o ${NAME} $^ ${LIBS} -lm 
 	
 clean : ${COBJECTS}
 	rm $^	*.out

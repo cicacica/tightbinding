@@ -12,6 +12,6 @@ set xrange [-2:6]
 
 set output "dos.ps"
 set xlabel "E"
-plot for[col=2:9]'dos.dat' u 1:2 w l smooth unique
+plot for[col=2:17]'dos.dat' u 1:col w l smooth unique
 unset output
 

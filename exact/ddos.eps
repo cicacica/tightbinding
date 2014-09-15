@@ -1,9 +1,9 @@
 %!PS-Adobe-2.0 EPSF-2.0
-%%Title: ddos.tex
+%%Title: ddos.eps
 %%Creator: gnuplot 4.4 patchlevel 3
-%%CreationDate: Thu Sep 11 01:02:53 2014
-%%DocumentFonts: 
-%%BoundingBox: 50 50 410 302
+%%CreationDate: Mon Sep 15 00:57:42 2014
+%%DocumentFonts: (atend)
+%%BoundingBox: 50 50 410 226
 %%EndComments
 %%BeginProlog
 /gnudict 256 dict def
@@ -13,7 +13,7 @@ gnudict begin
 % The unit line width and grayscale image gamma correction may also be changed.
 %
 /Color true def
-/Blacktext true def
+/Blacktext false def
 /Solid false def
 /Dashlength 1 def
 /Landscape false def
@@ -25,7 +25,7 @@ gnudict begin
 /userlinewidth gnulinewidth def
 /Gamma 1.0 def
 %
-/vshift -73 def
+/vshift -50 def
 /dl1 {
   10.0 Dashlength mul mul
   Rounded { currentlinewidth 0.75 mul sub dup 0 le { pop 0.01 } if } if
@@ -44,19 +44,19 @@ systemdict /pdfmark known not {
   userdict /pdfmark systemdict /cleartomark get put
 } if
 SDict begin [
-  /Title (ddos.tex)
+  /Title (ddos.eps)
   /Subject (gnuplot plot)
   /Creator (gnuplot 4.4 patchlevel 3)
   /Author (gustiani)
 %  /Producer (gnuplot)
 %  /Keywords ()
-  /CreationDate (Thu Sep 11 01:02:53 2014)
+  /CreationDate (Mon Sep 15 00:57:42 2014)
   /DOCINFO pdfmark
 end
 } ifelse
 /doclip {
   ClipToBoundingBox {
-    newpath 50 50 moveto 410 50 lineto 410 302 lineto 50 302 lineto closepath
+    newpath 50 50 moveto 410 50 lineto 410 226 lineto 50 226 lineto closepath
     clip
   } if
 } def
@@ -433,6 +433,34 @@ Level1 {Level1PatternFill} {Level2PatternFill} ifelse
 /Symbol-Oblique /Symbol findfont [1 0 .167 1 0 0] makefont
 dup length dict begin {1 index /FID eq {pop pop} {def} ifelse} forall
 currentdict end definefont pop
+/MFshow {
+   { dup 5 get 3 ge
+     { 5 get 3 eq {gsave} {grestore} ifelse }
+     {dup dup 0 get findfont exch 1 get scalefont setfont
+     [ currentpoint ] exch dup 2 get 0 exch R dup 5 get 2 ne {dup dup 6
+     get exch 4 get {Gshow} {stringwidth pop 0 R} ifelse }if dup 5 get 0 eq
+     {dup 3 get {2 get neg 0 exch R pop} {pop aload pop M} ifelse} {dup 5
+     get 1 eq {dup 2 get exch dup 3 get exch 6 get stringwidth pop -2 div
+     dup 0 R} {dup 6 get stringwidth pop -2 div 0 R 6 get
+     show 2 index {aload pop M neg 3 -1 roll neg R pop pop} {pop pop pop
+     pop aload pop M} ifelse }ifelse }ifelse }
+     ifelse }
+   forall} def
+/Gswidth {dup type /stringtype eq {stringwidth} {pop (n) stringwidth} ifelse} def
+/MFwidth {0 exch { dup 5 get 3 ge { 5 get 3 eq { 0 } { pop } ifelse }
+ {dup 3 get{dup dup 0 get findfont exch 1 get scalefont setfont
+     6 get Gswidth pop add} {pop} ifelse} ifelse} forall} def
+/MLshow { currentpoint stroke M
+  0 exch R
+  Blacktext {gsave 0 setgray MFshow grestore} {MFshow} ifelse } bind def
+/MRshow { currentpoint stroke M
+  exch dup MFwidth neg 3 -1 roll R
+  Blacktext {gsave 0 setgray MFshow grestore} {MFshow} ifelse } bind def
+/MCshow { currentpoint stroke M
+  exch dup MFwidth -2 div 3 -1 roll R
+  Blacktext {gsave 0 setgray MFshow grestore} {MFshow} ifelse } bind def
+/XYsave    { [( ) 1 2 true false 3 ()] } bind def
+/XYrestore { [( ) 1 2 true false 4 ()] } bind def
 end
 %%EndProlog
 gnudict begin
@@ -442,363 +470,297 @@ doclip
 0.050 0.050 scale
 0 setgray
 newpath
+(Helvetica) findfont 150 scalefont setfont
 1.000 UL
 LTb
-LCb setrgbcolor
-1210 1111 M
+915 767 M
 63 0 V
-5530 0 R
+5951 0 R
 -63 0 V
 stroke
+825 767 M
+[ [(Helvetica) 150.0 0.0 true true 0 (-4e-05)]
+] -50.0 MRshow
+1.000 UL
 LTb
-1210 1925 M
+915 1340 M
 63 0 V
-5530 0 R
+5951 0 R
 -63 0 V
-1210 2740 M
+stroke
+825 1340 M
+[ [(Helvetica) 150.0 0.0 true true 0 (-2e-05)]
+] -50.0 MRshow
+1.000 UL
+LTb
+915 1913 M
 63 0 V
-5530 0 R
+5951 0 R
 -63 0 V
-1210 3554 M
+stroke
+825 1913 M
+[ [(Helvetica) 150.0 0.0 true true 0 ( 0)]
+] -50.0 MRshow
+1.000 UL
+LTb
+915 2487 M
 63 0 V
-5530 0 R
+5951 0 R
 -63 0 V
-1210 4368 M
+stroke
+825 2487 M
+[ [(Helvetica) 150.0 0.0 true true 0 ( 2e-05)]
+] -50.0 MRshow
+1.000 UL
+LTb
+915 3060 M
 63 0 V
-5530 0 R
+5951 0 R
 -63 0 V
-1210 704 M
+stroke
+825 3060 M
+[ [(Helvetica) 150.0 0.0 true true 0 ( 4e-05)]
+] -50.0 MRshow
+1.000 UL
+LTb
+915 480 M
 0 63 V
-0 4008 R
-0 -63 V
-1831 704 M
-0 63 V
-0 4008 R
-0 -63 V
-2453 704 M
-0 63 V
-0 4008 R
-0 -63 V
-3074 704 M
-0 63 V
-0 4008 R
-0 -63 V
-3696 704 M
-0 63 V
-0 4008 R
-0 -63 V
-4317 704 M
-0 63 V
-0 4008 R
-0 -63 V
-4939 704 M
-0 63 V
-0 4008 R
-0 -63 V
-5560 704 M
-0 63 V
-0 4008 R
-0 -63 V
-6182 704 M
-0 63 V
-0 4008 R
-0 -63 V
-6803 704 M
-0 63 V
-0 4008 R
+0 2804 R
 0 -63 V
 stroke
+915 330 M
+[ [(Helvetica) 150.0 0.0 true true 0 ( 0)]
+] -50.0 MCshow
+1.000 UL
+LTb
+2118 480 M
+0 63 V
+0 2804 R
+0 -63 V
+stroke
+2118 330 M
+[ [(Helvetica) 150.0 0.0 true true 0 ( 20)]
+] -50.0 MCshow
+1.000 UL
+LTb
+3321 480 M
+0 63 V
+0 2804 R
+0 -63 V
+stroke
+3321 330 M
+[ [(Helvetica) 150.0 0.0 true true 0 ( 40)]
+] -50.0 MCshow
+1.000 UL
+LTb
+4523 480 M
+0 63 V
+0 2804 R
+0 -63 V
+stroke
+4523 330 M
+[ [(Helvetica) 150.0 0.0 true true 0 ( 60)]
+] -50.0 MCshow
+1.000 UL
+LTb
+5726 480 M
+0 63 V
+0 2804 R
+0 -63 V
+stroke
+5726 330 M
+[ [(Helvetica) 150.0 0.0 true true 0 ( 80)]
+] -50.0 MCshow
+1.000 UL
+LTb
+6929 480 M
+0 63 V
+0 2804 R
+0 -63 V
+stroke
+6929 330 M
+[ [(Helvetica) 150.0 0.0 true true 0 ( 100)]
+] -50.0 MCshow
+1.000 UL
+LTb
+1.000 UL
 LTa
-LCa setrgbcolor
-1210 2740 M
-5593 0 V
+915 1914 M
+6014 0 V
 stroke
 LTb
-LCb setrgbcolor
-1210 4775 N
-0 -4071 V
-5593 0 V
-0 4071 V
--5593 0 V
+915 3347 N
+915 480 L
+6014 0 V
+0 2867 V
+-6014 0 V
 Z stroke
+LCb setrgbcolor
+120 1913 M
+currentpoint gsave translate -270 rotate 0 0 moveto
+[ [(Helvetica) 150.0 0.0 true true 0 (n)]
+[(Helvetica) 120.0 75.0 true true 0 (0)]
+[(Helvetica) 150.0 0.0 true true 0 (\(R\) - n\(R\))]
+] -65.0 MCshow
+grestore
+LTb
+LCb setrgbcolor
+3922 105 M
+[ [(Helvetica) 150.0 0.0 true true 0 (|R|)]
+] -50.0 MCshow
 LTb
 1.000 UP
 1.000 UL
 LTb
+% Begin plot #1
 3.000 UL
 LT0
-LC0 setrgbcolor
 1.00 0.00 0.00 C LCb setrgbcolor
+6236 3209 M
+[ [(Helvetica) 150.0 0.0 true true 0 (e = 2)]
+] -50.0 MRshow
 LT0
-LC0 setrgbcolor
-1.00 0.00 0.00 C 5948 4602 M
-591 0 V
-1335 704 M
-496 1300 V
-258 588 V
-197 205 V
-167 -9 V
-147 51 V
-132 -1 V
-236 -51 V
-106 -23 V
-101 -18 V
-96 -15 V
-92 -17 V
-88 -2 V
-84 -5 V
-161 10 V
-76 -2 V
-75 3 V
-72 3 V
-70 8 V
-69 4 V
-67 4 V
-129 8 V
-63 3 V
-62 2 V
-60 1 V
-118 2 V
-57 -1 V
-111 0 V
-55 -2 V
-54 -1 V
-53 -2 V
-52 -1 V
-102 -4 V
-148 -5 V
-48 -1 V
-48 -1 V
-94 -2 V
-136 -2 V
-89 1 V
-44 1 V
-129 1 V
-125 2 V
-81 1 V
-276 5 V
-333 2 V
-stroke
-LT1
-LC1 setrgbcolor
-0.93 0.51 0.93 C LCb setrgbcolor
-LT1
-LC1 setrgbcolor
-0.93 0.51 0.93 C 5948 4382 M
-591 0 V
-1566 704 M
-265 1409 V
-258 870 V
-197 51 V
-167 -203 V
-147 -81 V
-132 -83 V
-236 -14 V
-106 38 V
-101 33 V
-96 17 V
-92 25 V
-88 13 V
-84 7 V
-161 -34 V
-76 4 V
-75 -9 V
-72 -5 V
-70 -13 V
-69 -6 V
-67 -8 V
-129 0 V
-63 7 V
-62 5 V
+1.00 0.00 0.00 C 6326 3209 M
+423 0 V
+1251 3347 M
+25 -964 V
+1335 480 L
+2 0 R
+59 2239 V
+60 -681 V
+60 -624 V
+61 807 V
+60 -264 V
+60 -252 V
+60 344 V
+60 -117 V
+60 -115 V
+60 162 V
+61 -57 V
+60 -57 V
+60 82 V
+60 -29 V
+60 -30 V
+60 44 V
+60 -17 V
+61 -15 V
+60 24 V
+60 -9 V
+60 -9 V
+60 13 V
+60 -5 V
+60 -5 V
+60 8 V
+61 -3 V
+60 -3 V
 60 5 V
-118 6 V
-57 7 V
-111 7 V
-55 1 V
-54 1 V
-53 0 V
-52 4 V
-102 -7 V
-148 -7 V
-48 -4 V
-48 -1 V
-94 -6 V
-136 -5 V
-89 0 V
-44 1 V
-129 3 V
-125 4 V
-81 5 V
-276 7 V
-333 -6 V
-stroke
-LT2
-LC2 setrgbcolor
-0.00 1.00 0.00 C LCb setrgbcolor
-LT2
-LC2 setrgbcolor
-0.00 1.00 0.00 C 5948 4162 M
-591 0 V
-1642 704 M
-189 1727 V
-258 783 V
-197 -420 V
-167 -81 V
-147 -98 V
-132 -8 V
-236 231 V
-106 -26 V
-101 -52 V
-96 -3 V
-92 31 V
-88 -88 V
-84 -10 V
-161 54 V
-76 -19 V
-75 14 V
-72 5 V
-70 16 V
-69 3 V
-67 23 V
-129 -23 V
-63 -16 V
-62 -9 V
+60 -2 V
+60 -2 V
+60 3 V
+60 -1 V
+61 -1 V
+60 1 V
 60 0 V
-118 -12 V
-57 4 V
-111 -21 V
-55 15 V
-54 3 V
-53 13 V
-52 -11 V
-102 21 V
-148 10 V
-48 -1 V
-48 -2 V
-94 -4 V
-136 0 V
-89 -22 V
-44 -7 V
-129 -2 V
-125 0 V
-81 7 V
-276 21 V
-333 -3 V
+60 -1 V
+60 1 V
+60 0 V
+60 -1 V
+61 1 V
+60 0 V
+60 -1 V
+60 1 V
+60 0 V
+60 -1 V
+60 1 V
+61 0 V
+60 -1 V
+60 1 V
+60 0 V
+60 -1 V
+60 1 V
+60 0 V
+61 0 V
+60 -1 V
+60 1 V
+60 0 V
+60 -1 V
+60 1 V
+60 0 V
+61 -1 V
+60 1 V
+60 0 V
+60 -1 V
+60 1 V
+60 0 V
+60 -1 V
+61 1 V
+60 0 V
+60 -1 V
+60 1 V
+60 0 V
+60 -1 V
+60 1 V
+60 1 V
+61 -3 V
+60 2 V
+60 2 V
+60 -5 V
+60 3 V
+60 3 V
+60 -8 V
+61 5 V
+60 5 V
+60 -13 V
+60 9 V
+60 9 V
+60 -24 V
+60 15 V
+61 17 V
+60 -44 V
+60 30 V
+60 29 V
+% End plot #1
+% Begin plot #2
 stroke
-LT3
-LC3 setrgbcolor
-0.00 0.00 1.00 C LCb setrgbcolor
-LT3
-LC3 setrgbcolor
-0.00 0.00 1.00 C 5948 3942 M
-591 0 V
-1708 704 M
-123 2045 V
-258 90 V
-2286 1464 L
-167 1220 V
-147 94 V
-132 157 V
-236 -423 V
-106 195 V
-101 39 V
-96 -9 V
-92 -415 V
-88 480 V
-84 -28 V
-161 -31 V
-76 46 V
-75 -61 V
-72 -114 V
-70 128 V
-69 0 V
-67 -131 V
-129 129 V
-63 11 V
-62 13 V
-60 -42 V
-118 40 V
-57 -22 V
-111 -53 V
-55 34 V
-54 38 V
-53 -19 V
-52 -90 V
-102 92 V
-148 -13 V
-48 25 V
-48 -14 V
-94 41 V
-136 9 V
-89 -46 V
-44 -42 V
-129 -15 V
-125 49 V
-81 -51 V
-276 32 V
-333 84 V
-stroke
-LT4
-LC4 setrgbcolor
-0.65 0.16 0.16 C LCb setrgbcolor
-LT4
-LC4 setrgbcolor
-0.65 0.16 0.16 C 5948 3722 M
-591 0 V
-1659 704 M
-172 3512 V
-2089 2285 L
-197 1405 V
-2453 2458 L
-147 324 V
-132 -454 V
-236 385 V
-106 194 V
-101 -172 V
-96 150 V
-92 -507 V
-88 427 V
-84 -121 V
-161 -5 V
-76 129 V
-75 -153 V
-72 85 V
-70 -51 V
-69 63 V
-67 -145 V
-129 43 V
-63 143 V
-62 -59 V
-60 81 V
-118 -36 V
-57 -43 V
-111 -16 V
-55 62 V
-54 -102 V
-53 77 V
-52 -22 V
-102 -10 V
-148 44 V
-48 -69 V
-48 101 V
-94 -60 V
-136 -120 V
-89 91 V
-44 53 V
-129 -42 V
-125 98 V
-81 -74 V
-276 -69 V
-333 141 V
+LT1
+0.93 0.51 0.93 C LCb setrgbcolor
+6236 3059 M
+[ [(Helvetica) 150.0 0.0 true true 0 (analytic)]
+] -50.0 MRshow
+LT1
+0.93 0.51 0.93 C 6326 3059 M
+423 0 V
+5657 480 M
+57 2852 V
+5775 663 L
+61 2339 V
+5896 980 L
+61 1718 V
+61 -1426 V
+61 1146 V
+60 -878 V
+61 621 V
+61 -374 V
+61 138 V
+60 88 V
+61 -304 V
+61 510 V
+61 -707 V
+60 894 V
+61 -1072 V
+61 1242 V
+61 -1403 V
+60 1556 V
+61 -1701 V
+% End plot #2
 stroke
 1.000 UL
 LTb
-LCb setrgbcolor
-1210 4775 N
-0 -4071 V
-5593 0 V
-0 4071 V
--5593 0 V
+915 3347 N
+915 480 L
+6014 0 V
+0 2867 V
+-6014 0 V
 Z stroke
 1.000 UP
 1.000 UL
@@ -808,3 +770,4 @@ grestore
 end
 showpage
 %%Trailer
+%%DocumentFonts: Helvetica
