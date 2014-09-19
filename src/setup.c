@@ -9,14 +9,13 @@
 #include <complex.h>
 #include <math.h>
 #include "matvecop.h"
-#include "green.h"
 #include "setup.h"
 
 /**
 * @param Lat The lattice structure  
 * @param L The size of supercell 
 */
-void setupLattice(struct lattice *Lat, int L)
+void setupLattice(lattice *Lat, int L)
 {
   Lat->stat = 0;
   Lat->L = L;
@@ -25,25 +24,14 @@ void setupLattice(struct lattice *Lat, int L)
   Lat->idx_i = malloc(Lat->Nsite*sizeof(unsigned));
   Lat->idx_j = malloc(Lat->Nsite*sizeof(unsigned));
   Lat->idx_k = malloc(Lat->Nsite*sizeof(unsigned));
-  Lat->conf = malloc(Lat->Nsite*sizeof(char));
   Lat->H = malloc(Lat->Nsite*Lat->Nsite*sizeof(_Complex double));
   confLattice(Lat);
-}
-
-void setupEnergy(struct energy *E, int lsite, int Nk){
-  E->stat = 0;
-  E->Nk = Nk*Nk*Nk;
-  E->Ne = lsite;
-  E->ek = (double*) malloc(sizeof(double)*E->Ne*E->Nk);
-  E->kx = (double*) malloc(sizeof(double)*E->Nk*E->Ne);
-  E->ky = (double*) malloc(sizeof(double)*E->Nk*E->Ne);
-  E->kz = (double*) malloc(sizeof(double)*E->Nk*E->Ne);
 }
 
 /*
  Setup configuration of lattice. Map configuration from 3D lattice to one single number   
 */ 
-void confLattice(struct lattice* Lat)
+void confLattice(lattice* Lat)
 {
   for(int i=0; i<Lat->L; i++){
     for(int j=0; j<Lat->L; j++){
@@ -73,13 +61,16 @@ void setupAtomConf(char* conf, int site){
 Setup Hamiltonian and conf.
 The disorder is on the site (subtitution)
 */
-void setupHamiltonian(double kx, double ky, double kz, double a, double hop_coef, double* E, struct lattice* Lat)
+void setupHamiltonian(double kx, double ky, double kz, double a, double hop_coef, double e0, lattice* Lat)
 {
   int dx, dy, dz, dr;
   double sign;
   csetzero(Lat->H, Lat->Nsite, Lat->Nsite);
     if(Lat->Nsite == 1){
-        Lat->H[0] = E[0] - 2*hop_coef*(cos(kx*a) + cos(ky*a) + cos(kz*a));
+        Lat->H[0] = e0 + 2*hop_coef*(cos(kx*a) + cos(ky*a) + cos(kz*a));
+        if(ky == 0.0 && kz==0.0){
+            printf("%15.5f %15.5f\n",kx,e0 + 2*hop_coef*(cos(kx*a)+2.0));
+        }
     }else{
       for(int i=0; i<Lat->Nsite; i++){
           for(int j=0; j<Lat->Nsite; j++){
@@ -88,28 +79,28 @@ void setupHamiltonian(double kx, double ky, double kz, double a, double hop_coef
               dz = abs(Lat->idx_k[i]-Lat->idx_k[j]);  if(dz == Lat->R)dz = 1;
               dr = dx + dy + dz;
               if(dr == 0){
-                  Lat->H[i*Lat->Nsite + j] =  E[i];
+                  Lat->H[i*Lat->Nsite + j] =  e0;
               }else if(dr == 1){
                 if(dx == 1){
-                  Lat->H[i*Lat->Nsite + j] = abs(Lat->idx_i[i]-Lat->idx_i[j]) == 1 ? -hop_coef : 0.;
+                  Lat->H[i*Lat->Nsite + j] = abs(Lat->idx_i[i]-Lat->idx_i[j]) == 1 ? hop_coef : 0.;
                   if(abs(Lat->idx_i[i]-(Lat->idx_i[j]+Lat->L)) == 1){
-                      Lat->H[i*Lat->Nsite + j] = Lat->H[i*Lat->Nsite + j] - hop_coef*cexp(I*kx*Lat->L*a);
+                      Lat->H[i*Lat->Nsite + j]+= hop_coef*cexp(I*kx*Lat->L*a);
                   }else if(abs(Lat->idx_i[i]-(Lat->idx_i[j]-Lat->L)) == 1){
-                      Lat->H[i*Lat->Nsite + j] = Lat->H[i*Lat->Nsite + j] - hop_coef*cexp(-I*kx*Lat->L*a);
+                      Lat->H[i*Lat->Nsite + j] += hop_coef*cexp(-I*kx*Lat->L*a);
                   }
                 }else if(dy == 1){
-                  Lat->H[i*Lat->Nsite + j] = abs(Lat->idx_j[i]-Lat->idx_j[j]) == 1 ? -hop_coef : 0.;
+                  Lat->H[i*Lat->Nsite + j] = abs(Lat->idx_j[i]-Lat->idx_j[j]) == 1 ? hop_coef : 0.;
                   if(abs(Lat->idx_j[i]-(Lat->idx_j[j]+Lat->L)) == 1){
-                      Lat->H[i*Lat->Nsite + j] = Lat->H[i*Lat->Nsite + j] - hop_coef*cexp(I*ky*Lat->L*a);
+                      Lat->H[i*Lat->Nsite + j] += hop_coef*cexp(I*ky*Lat->L*a);
                   }else if(abs(Lat->idx_j[i]-(Lat->idx_j[j]-Lat->L)) == 1){
-                      Lat->H[i*Lat->Nsite + j] = Lat->H[i*Lat->Nsite + j] -hop_coef*cexp(-I*ky*Lat->L*a);
+                      Lat->H[i*Lat->Nsite + j] +=hop_coef*cexp(-I*ky*Lat->L*a);
                   }
                 }else if(dz == 1){
-                  Lat->H[i*Lat->Nsite + j] = abs(Lat->idx_k[i]-Lat->idx_k[j]) == 1 ? -hop_coef : 0.;
+                  Lat->H[i*Lat->Nsite + j] = abs(Lat->idx_k[i]-Lat->idx_k[j]) == 1 ? hop_coef : 0.;
                   if(abs(Lat->idx_k[i]-(Lat->idx_k[j]+Lat->L)) == 1){
-                      Lat->H[i*Lat->Nsite + j] = Lat->H[i*Lat->Nsite + j] -hop_coef*cexp(I*kz*Lat->L*a);
+                      Lat->H[i*Lat->Nsite + j] +=hop_coef*cexp(I*kz*Lat->L*a);
                   }else if(abs(Lat->idx_k[i]-(Lat->idx_k[j]-Lat->L)) == 1){
-                      Lat->H[i*Lat->Nsite + j] = Lat->H[i*Lat->Nsite + j] -hop_coef*cexp(-I*kz*Lat->L*a);
+                      Lat->H[i*Lat->Nsite + j] +=hop_coef*cexp(-I*kz*Lat->L*a);
                   }
                 }
 
@@ -122,14 +113,13 @@ void setupHamiltonian(double kx, double ky, double kz, double a, double hop_coef
 /**
  Free memories of lattice 
 */
-void freeLattice(struct lattice *Lat)
+void freeLattice(lattice *Lat)
 {
   if(Lat->stat == 1)
   {
     free(Lat->idx_i);
     free(Lat->idx_j);
     free(Lat->idx_k);
-    free(Lat->conf);
     free(Lat->H);
     Lat->stat = 0;
   }
@@ -140,32 +130,15 @@ void freeLattice(struct lattice *Lat)
   }
 }
 
-void freeEnergy(struct energy *E)
-{
-  if(E->stat == 1)
-  {
-    free(E->ek);
-    free(E->kx);
-    free(E->ky);
-    free(E->kz);
-    E->stat = 0;
-  }
-  else
-  {
-    printf("Energy is not yet allocated!\n");
-    exit(1);
-  }
-} 
-
 //PRINTING
 /*Print index */
-void print_idx(struct lattice* Lat)
+void print_idx(lattice* Lat)
 {
   int L = Lat->L;
   for(int i=0; i<L; i++){
     for(int j=0; j<L; j++){
       for(int k=0; k<L; k++){
-        printf("idx[%u][%u][%u]\t= %i (%c) \n",Lat->idx_i[k+j*L+i*L*L],Lat->idx_j[k+j*L+i*L*L],Lat->idx_k[k+j*L+i*L*L],k+j*L+i*L*L,Lat->conf[k+j*L+i*L*L]);
+        printf("idx[%u][%u][%u]\t= %i \n",Lat->idx_i[k+j*L+i*L*L],Lat->idx_j[k+j*L+i*L*L],Lat->idx_k[k+j*L+i*L*L],k+j*L+i*L*L);
       }
     }
   }
@@ -199,7 +172,7 @@ void print_cmat(_Complex double* matrix, int dimm, int dimn)
 }
 
 /*Print H with index atom */
-void print_H_idx(struct lattice* Lat)
+void print_H_idx(lattice* Lat)
 {
   for(int i=0; i<Lat->Nsite; i++){
     for(int j=0; j<Lat->Nsite; j++){
@@ -210,5 +183,4 @@ void print_H_idx(struct lattice* Lat)
     printf("\n");
   }
 }
-
 
