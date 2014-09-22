@@ -20,15 +20,14 @@ set output "ddos.eps"
 set xlabel "|R|"
 set ylabel "n^0(R) - n(R)"
 set xzeroaxis lt 0 
-
+set size 1,0.7
 k_f = 1.040
-psi = pi/20
-dn(x) = cos(2*k_f*x+psi)/(x*x)
-set yrange [-0.0005:0.0005]
-set title "Outside band, {/Symbol e}_{imp} = 8.0"
-plot 'dn.dat' u 1:2 w l ls 2 smooth unique t "{/Symbol e} = 5.0",\
-     'dn.dat' u 1:3 w l ls 3 smooth unique t "{/Symbol e} = 6.0",\
-     'dn.dat' u 1:4 w l ls 4 smooth unique t "{/Symbol e} = 7.0",\
-     'dn.dat' u 1:5 w l ls 7 smooth unique t "{/Symbol e} = 8.0",\
-     'dn.dat' u 1:6 w l ls 6 smooth unique t "{/Symbol e} = 9.0"
+psi = 0.5*pi
+a = 0.76
+dn(x) = a*cos(2*k_f*x+psi)/(x*x)
+set yrange [-0.01:0.01]
+set title "Inside band, {/Symbol e}_{imp} = 8.0, {/Symbol e} = -0.50613"
+plot 'dn.dat' u 1:2 w points ls 2 t "numeric",\
+     '' u 1:2 w l smooth unique ls 2 notitle,\
+     dn(x) t "analytic" ls 4
 
