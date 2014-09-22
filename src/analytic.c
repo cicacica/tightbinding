@@ -9,20 +9,20 @@
 
 void csetzero(_Complex double *mat, int dimc, int dimr);
 
-char calc = 'e'; // e | r
+char calc = 'r'; // e | r
 double W0  = -0.5;    //Hopping coefficient
 double a   = 1.0;     //Lattice length
 double e0  = 2.0;     //Energy
-double e_imp = 3.2;   //Impurity energy
 double gamm    = 3e-2;//gamma
-int Rg[3]      = {50, 0, 0}; //R for expansion G
-int N_k = 120;       //k-points
-double e[1] = {-0.50613 }; //observed energy for delta n
-int N_e = 1; //How many energy observed
+int Rg[3]      = {150, 0, 0}; //R for expansion G
+int N_k = 200;       //k-points
+double e[5] = {5.0, 6.0, 7.0, 8.0, 9.0}; //observed energy for delta n
+int N_e = 5; //How many energy observed
+double e_imp = 8.0;
 double e_mesh[2] = {-2.0,12.0}; // The energy observed for DOS
 double de_mesh = 0.01; // The step size of energy
-int n_imp = 9;
-double imp[9] = {2.1, 2.5, 3.0, 4.0, 4.5, 5.0, 6.0, 7.0, 8.0};
+int n_imp = 6;
+double imp[6] = { 4.0, 4.5, 5.0, 6.0, 7.0, 8.0};
 
 int main(void)
 {
@@ -32,10 +32,8 @@ int main(void)
   _Complex double* G0_00;
   _Complex double* G0_0R;
   _Complex double* Z = (_Complex double *) malloc(sizeof(_Complex double)*N_e);
-  for(int i=0; i<N_e; i++) Z[i] = e[i] + I*gamm;
+  for(int i=0; i<N_e; i++) Z[i] = e[i] + _Complex_I*gamm;
   double dk = (2*PI/(a))/N_k;
-  double de = e_imp - e0;
-  //double Vbz_inv = pow(0.5*a/PI,3);
   double weight_int = pow((1*a/N_k),3);
   FILE *fdn = fopen("dn.dat","w");
   FILE *fdos = fopen("dos.dat","w");
@@ -113,7 +111,7 @@ int main(void)
                     H_k = e0 + 2*W0*(cos(kx*a) + cos(ky*a) + cos(kz*a));
                     for(int i=0; i<N_e; i++){ //There are N_e observed energy
                       G0_00[i] += weight_int/(Z[i] - H_k);
-                      G0_0R[i] += weight_int*cexp(_Complex_I*(kx*r1+ky*r2+kz*r3)*a)/(Z[i] - H_k);
+                      G0_0R[i] += weight_int*cexp(_Complex_I*(kx*r1)*a)/(Z[i] - H_k);
                     }
                   }
                 }
@@ -121,11 +119,11 @@ int main(void)
              /* print to file*/
 #pragma omp critical (ddos)
              {
-             R = sqrt(r1*r1+r2*r2+r3*r3);
+             R = r1;
              fprintf(fdn, "%10.4f%5s", R,"");
              for(int i=0; i<N_e; i++){
-               dG_RR = G0_0R[i]*de*G0_0R[i]/(1-G0_00[i]*de);
-               n_i = -cimag(dG_RR)/PI;
+               dG_RR = G0_0R[i]*(e_imp-e0)*G0_0R[i]/(1-(G0_00[i]*(e_imp-e0)));
+               n_i = -cimag(dG_RR)*R*R/PI;
                fprintf(fdn,"%15.10f", n_i);
              }
              fprintf(fdn,"\n");

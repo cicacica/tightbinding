@@ -1,13 +1,20 @@
 #!/usr/bin/gnuplot
 set terminal postscript eps enhanced color font 'Helvetica,15'
 
-set style line 1 lc rgb '#0060ad' lt 1 lw 2 pt 2 pi -1 ps 1.5
 set pointintervalbox 2
-set style line 2 lt rgb "violet" lw 3
-set style line 3 lt rgb "green" lw 3
-set style line 4 lt rgb "blue" lw 3
-set style line 5 lt rgb "brown" lw 3
-set xrange [1 : 150]
+set style line 1 lc rgb '#000000' lw 2 lt 1
+set style line 2 lc rgb "#AC00E6" lw 2 lt 1
+set style line 3 lc rgb "#E63900" lw 2 lt 1
+set style line 4 lc rgb "#245BFF" lw 2 lt 1
+set style line 5 lc rgb "#E63900" lw 2 lt 1
+set style line 6 lc rgb "#00E639" lw 2 lt 1
+set style line 7 lc rgb "#00B386" lw 2 lt 1
+set style line 8 lc rgb "#0086B3" lw 3 lt 1
+set style line 9 lc rgb "#B3002D"  lw 3 lt 1
+set style line 10 lc rgb "#B38600"  lw 3 lt 1
+set style line 11 lc rgb "#600080"  lw 3 lt 1
+set style line 12 lc rgb "#800060"   lw 3 lt 1
+set xrange [1 : 100]
 set output "ddos.eps"
 
 set xlabel "|R|"
@@ -17,13 +24,11 @@ set xzeroaxis lt 0
 k_f = 1.040
 psi = pi/20
 dn(x) = cos(2*k_f*x+psi)/(x*x)
-
-set multiplot layout 2,1
-set yrange [-0.00005:0.00005]
-plot 'dn.dat' u 1:2 w points ls 1 t "e =-0.50613",\
-     '' u 1:2 w l smooth unique ls 1 notitle
-          
-set yrange [-0.05:0.05]     
-plot   dn(x) t "analytic" ls 2
-
+set yrange [-0.0005:0.0005]
+set title "Outside band, {/Symbol e}_{imp} = 8.0"
+plot 'dn.dat' u 1:2 w l ls 2 smooth unique t "{/Symbol e} = 5.0",\
+     'dn.dat' u 1:3 w l ls 3 smooth unique t "{/Symbol e} = 6.0",\
+     'dn.dat' u 1:4 w l ls 4 smooth unique t "{/Symbol e} = 7.0",\
+     'dn.dat' u 1:5 w l ls 7 smooth unique t "{/Symbol e} = 8.0",\
+     'dn.dat' u 1:6 w l ls 6 smooth unique t "{/Symbol e} = 9.0"
 
