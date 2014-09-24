@@ -4,7 +4,7 @@
  * Input mainly eigenvector of Hamiltonian
  * c_k is in column order
  */
-void G_sum(_Complex double* G_k, double* E_k, _Complex double z, int size, _Complex double* c_k){
+void G_sum(_Complex double *G_k, double *E_k, _Complex double z, int size, _Complex double *c_k){
   ctranspose(c_k, size, size);
   csetzero(G_k, size, size);
   _Complex double* ck_n = (_Complex double *) malloc(sizeof(_Complex double)*size*size);
@@ -26,6 +26,13 @@ void G_sum(_Complex double* G_k, double* E_k, _Complex double z, int size, _Comp
   free(ck_n);
 }
 
-
+void G_sum_diag(_Complex double *G_tt, double *e_k, _Complex double z, int size, _Complex double *c_k){
+  csetzero(G_tt, 1, size);
+  for(int i=0; i<size; i++){
+      for(int j=0; j<size; j++){
+       G_tt[i] += c_k[i*size + j] * conj(c_k[i*size+j])/(z - e_k[i]);
+      }
+  }
+}
 
 

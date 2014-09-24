@@ -24,7 +24,7 @@ void setupLattice(lattice *Lat, int L)
   Lat->idx_i = malloc(Lat->Nsite*sizeof(unsigned));
   Lat->idx_j = malloc(Lat->Nsite*sizeof(unsigned));
   Lat->idx_k = malloc(Lat->Nsite*sizeof(unsigned));
-  Lat->H = malloc(Lat->Nsite*Lat->Nsite*sizeof(_Complex double));
+  //Lat->H = malloc(Lat->Nsite*Lat->Nsite*sizeof(_Complex double));
   confLattice(Lat);
 }
 
@@ -116,7 +116,7 @@ void freeLattice(lattice *Lat)
     free(Lat->idx_i);
     free(Lat->idx_j);
     free(Lat->idx_k);
-    free(Lat->H);
+   // free(Lat->H);
     Lat->stat = 0;
   }
   else

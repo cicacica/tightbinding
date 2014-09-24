@@ -11,18 +11,23 @@
 #include <time.h>
 #include <complex.h>
 #include <omp.h>
+#include <math.h>
 #include "matvecop.h"
 #include "setup.h"
+#include "green.h"
 
 void zheev_(char*, char*, int*, _Complex double*, int*, double*, _Complex double*, int*, double*, int*);
-void progress(int i, int n_thread);
+void progress(int i, int n_thread, int N_e);
 
 /*Parameters*/
-int Lsite = 4;   //Number of site in one dimension, in a unit cell
-int N_k   = 101;   //k-points, must be odd number
+int Lsite = 10;   //Number of site in one dimension, in a unit cell
+int N_k   = 1;   //k-points, must be odd number
 double W  = -0.5;  //Hopping coefficient
 double a  = 1.0;   //Lattice constant
 double e0 = 2.0;   //Energy
+double gamm = 5e-2; //Gamma
+double e_mesh[2] = {-2.,6.};
+double de = 0.1;
 
 int main(int argc, char* argv[])
 {
@@ -30,69 +35,107 @@ int main(int argc, char* argv[])
   double *e_k;
   _Complex double *c_k;
   _Complex double *work;
-  _Complex double *rwork;
-  double kx, ky, kz, dk;
-  int lwork, info, N12, done;
+  double *rwork;
+  _Complex double *Gtt_diag; //diagonal part of G_tt
+  _Complex double *Gtt;
+  double kx, ky, kz, dk, n_i, cons, dos_converge;
+  int lwork, info, done;
+  int N_e;
+  _Complex double z;
 
   Lat= malloc(sizeof(lattice));
   setupLattice(Lat, Lsite);
 
-  omp_set_num_threads(8);
+  omp_set_num_threads(1);
   double start = omp_get_wtime();
  /*now printing part*/
   char fname1[20];
   char str_lsite[2]; sprintf(str_lsite,"%d",Lsite);
-  strcpy(fname1,"bandX-");strcat(fname1,str_lsite);strcat(fname1,".dat");
+  strcpy(fname1,"dos-");strcat(fname1,str_lsite);strcat(fname1,".dat");
   FILE *f1 = fopen(fname1, "w");
+#pragma omp parallel
+  {
+    if(omp_get_thread_num()== 0)
+        printf("Number of thread: %i\n", omp_get_num_threads());
+  }
+  printf("Executing for %i atoms per unit cell .................\n", Lsite*Lsite*Lsite);
+  printf("Gamma value %g \n", gamm);
+  printf("Lattice size: %i x %i x %i\n", Lsite, Lsite, Lsite);
+  printf("Number of K_points: %i x %i x %i\n", N_k, N_k, N_k);
+  printf("Size of energy mesh: %g\n", de);
 
   kx = 0., ky = 0., kz = 0.;
-  dk = N_k == 0 ? 0.0 : 8*PI/(Lsite*(N_k-1));
+  dk = N_k == 1 ? 0.0 : 2*PI/(Lsite*(N_k-1));
+  cons = N_k == 1 ? 1.0 : 1.0/(N_k*N_k*N_k);
 
-  N12 = (int)N_k/2;
-  lwork = Lat->Nsite*Lat->Nsite;
+  N_e = (int)((e_mesh[1]-e_mesh[0])/de)+1;
+  lwork = 2*Lat->Nsite;
   done = 0;
-#pragma omp parallel private(c_k, e_k, work, rwork, info, kx, ky, kz) shared(dk, N12, e0, Lat)
+  dos_converge = 0.0;
+#pragma omp parallel private(c_k, e_k, work, rwork, Gtt_diag, Gtt, info, kx, ky, kz, z) shared(dk, e0, Lat)
   {
     //get basis and Eigen energy
-    c_k   = (_Complex double*)malloc(sizeof(_Complex double)*Lat->Nsite*Lat->Nsite);
-    e_k   = (double*)malloc(sizeof(double)*Lat->Nsite);
-    work  = (_Complex double*)malloc(sizeof(_Complex double)*lwork);
-    rwork = (_Complex double*)malloc(sizeof(_Complex double)*(3*Lat->Nsite-2));
+    c_k   = (_Complex double *)malloc(sizeof(_Complex double)*Lat->Nsite*Lat->Nsite);
+    e_k   = (double *)malloc(sizeof(double)*Lat->Nsite);
+    work  = (_Complex double *)malloc(sizeof(_Complex double)*lwork);
+    rwork = (double *)malloc(sizeof(double)*(3*Lat->Nsite-2));
+    Gtt_diag = (_Complex double *)malloc(sizeof(_Complex double)*Lat->Nsite);
+    Gtt   = (_Complex double *)malloc(sizeof(_Complex double)*Lat->Nsite);
 #pragma omp for reduction(+ : done)
-    for(int k_x=0; k_x<N_k; k_x++){
-        for(int k_y=0; k_y<N_k; k_y++){
-            for(int k_z=0; k_z<N_k; k_z++){
-                kx = dk*(k_x-N12); ky = dk*(k_y-N12); kz = dk*(k_z-N12);
-                setupHamiltonian(kx, ky, kz, a, W, e0, c_k, Lat);
-                zheev_("V", "L", &Lat->Nsite, c_k, &Lat->Nsite, e_k, work, &lwork, rwork, &info);
-                //printing to files
-                if(ky==0.0 && kz==0.0){
-#pragma omp critical (band)
-                {
-                  fprintf(f1,"%8.3f", kx);
-                  for(int j=0; j<Lat->Nsite; j++){
-                      fprintf(f1,"%10.5f", e_k[j]);
+  for(int i=0; i<N_e; i++){
+      z = i*de + e_mesh[0] + _Complex_I*gamm;
+      csetzero(Gtt, 1, Lat->Nsite);
+      for(int k_x=0; k_x<N_k; k_x++){
+          for(int k_y=0; k_y<N_k; k_y++){
+              for(int k_z=0; k_z<N_k; k_z++){
+                  kx = dk*k_x; ky = dk*k_y; kz = dk*k_z;
+                  setupHamiltonian(kx, ky, kz, a, W, e0, c_k, Lat);
+                  zheev_("V", "L", &Lat->Nsite, c_k, &Lat->Nsite, e_k, work, &lwork, rwork, &info);
+                  G_sum_diag(Gtt_diag, e_k, z, Lat->Nsite, c_k);
+                  for(int n=0; n<Lat->Nsite; n++){ //integrate for k
+                      Gtt[n] += Gtt_diag[n]*cons;
                   }
-                  fprintf(f1,"\n");
-                 }
-              }
-                done++;
-                if(omp_get_thread_num() == 0 )progress(done,omp_get_num_threads());
-           }
-       }
+             }
+         }
+      }
+#pragma omp critical (dos)
+{
+    fprintf(f1,"%10.4f%5s",creal(z),"");
+    for(int n=0; n<Lat->Nsite; n++){
+        n_i = -cimag(Gtt[n])/PI;
+        fprintf(f1, "%12.6f",n_i);
+        dos_converge += n_i*de;
     }
+    fprintf(f1, "\n");
+}
+      done++;
+      if(omp_get_thread_num() == 0 )progress(done,omp_get_num_threads(),N_e);
+  }
     free(work); free(rwork); free(c_k);free(e_k);
+    free(Gtt_diag);free(Gtt);
   }
   fclose(f1);
   freeLattice(Lat);free(Lat);
+
+#pragma omp parallel
+{
+    if(omp_get_thread_num()== 0){
+        /* Toc */
+        double end = omp_get_wtime();
+        printf("Elapsed time: %g \n", end-start);
+        printf("DOS converge %g \n", dos_converge);
+        printf("Calculation is successful (^_<)b \n");
+        printf("\n");
+    }
+}
+
   return 0;
 }
 
 
-void progress(int i, int n_thread){
-  int k_tot = pow(N_k-1,3);
-  int step = (int)k_tot/25;
-  if(i % step == 0){
-      printf("progress: %i %  \n", (int)i*100/k_tot);
+void progress(int done, int n_thread, int N_e){
+  int percentage = (int)done*100*n_thread/N_e;
+  if(percentage % 20 == 0){
+    printf("progress: %i %% \n", percentage);
   }
 }
