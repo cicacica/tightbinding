@@ -13,7 +13,7 @@ This is Tight Binding Calculation for Simple Cubic lattice.
 
 # Compiling program 
  
-There are two main programs, in supercell/ folder and exact folder/ 
+There are two main programs, in supercell/ folder and exact/ folder
 ```
 #!shell
 
