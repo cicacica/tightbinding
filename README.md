@@ -34,7 +34,7 @@ For analytic code
 $ ./deltaN
 ```
 #Supported program 
-It is allowed profiling program *gprof* and debugger program *gdb*
+It is allows profiling program *gprof* and debugger program *gdb*
 
 
 
