@@ -36,7 +36,7 @@ void confLattice(lattice* Lat)
   for(int i=0; i<Lat->L; i++){
     for(int j=0; j<Lat->L; j++){
       for(int k=0; k<Lat->L; k++){
-        Lat->idx_i[k + j*Lat->L + i*Lat->L*Lat->L] =i;
+        Lat->idx_i[k + j*Lat->L + i*Lat->L*Lat->L] = i;
         Lat->idx_j[k + j*Lat->L + i*Lat->L*Lat->L] = j;
         Lat->idx_k[k + j*Lat->L + i*Lat->L*Lat->L] = k;
      }   
@@ -61,10 +61,10 @@ void setupAtomConf(char* conf, int site){
 Setup Hamiltonian and conf.
 The disorder is on the site (subtitution)
 */
-void setupHamiltonian(double kx, double ky, double kz, double a, double hop_coef, double e0, _Complex double *H, lattice *Lat)
+void setupHamiltonian(double kx, double ky, double kz, double a, double hop_coef, double e0, _Complex double *H, lattice *Lat, double *e_imp)
 {
   int dx, dy, dz, dr;
-  csetzero(H, Lat->Nsite, Lat->Nsite);
+  //csetzero(H, Lat->Nsite, Lat->Nsite);
     if(Lat->Nsite == 1){
         H[0] = e0 + 2*hop_coef*(cos(kx*a) + cos(ky*a) + cos(kz*a));
     }else{
@@ -90,6 +90,7 @@ void setupHamiltonian(double kx, double ky, double kz, double a, double hop_coef
                       H[i*Lat->Nsite + j] += hop_coef*cexp(I*ky*Lat->L*a);
                   }else if(abs(Lat->idx_j[i]-(Lat->idx_j[j]-Lat->L)) == 1){
                       H[i*Lat->Nsite + j] +=hop_coef*cexp(-I*ky*Lat->L*a);
+
                   }
                 }else if(dz == 1){
                   H[i*Lat->Nsite + j] = abs(Lat->idx_k[i]-Lat->idx_k[j]) == 1 ? hop_coef : 0.;
@@ -99,10 +100,14 @@ void setupHamiltonian(double kx, double ky, double kz, double a, double hop_coef
                       H[i*Lat->Nsite + j] +=hop_coef*cexp(-I*kz*Lat->L*a);
                   }
                 }
-
+              }else{
+                  H[i*Lat->Nsite + j] =  0.0;
               }
           }
        }
+      if(e_imp){
+          H[0] = *e_imp;
+      }
     }
 }
 

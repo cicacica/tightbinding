@@ -20,15 +20,16 @@ void zheev_(char*, char*, int*, _Complex double*, int*, double*, _Complex double
 void progress(int i, int n_thread, int N_e);
 
 /*Parameters*/
-int Lsite = 10;   //Number of site in one dimension, in a unit cell
-int N_k   = 1;   //k-points, must be odd number
+int Lsite = 3;   //Number of site in one dimension, in a unit cell
+char calc = 'c'; // 'c' || 'i'
+int N_k   = 10;
 double W  = -0.5;  //Hopping coefficient
 double a  = 1.0;   //Lattice constant
 double e0 = 2.0;   //Energy
 double gamm = 5e-2; //Gamma
-double e_mesh[2] = {-2.,6.};
+double e_mesh[2] = {-2.,10.};
 double de = 0.1;
-
+double e_imp = 8.0;
 int main(int argc, char* argv[])
 {
   lattice *Lat;
@@ -46,12 +47,17 @@ int main(int argc, char* argv[])
   Lat= malloc(sizeof(lattice));
   setupLattice(Lat, Lsite);
 
-  omp_set_num_threads(1);
+  omp_set_num_threads(8);
   double start = omp_get_wtime();
  /*now printing part*/
   char fname1[20];
   char str_lsite[2]; sprintf(str_lsite,"%d",Lsite);
-  strcpy(fname1,"dos-");strcat(fname1,str_lsite);strcat(fname1,".dat");
+  if(calc == 'c'){
+      strcpy(fname1,"dos-clean-");
+  }else{
+      strcpy(fname1,"dos-imp-");
+  }
+  strcat(fname1,str_lsite);strcat(fname1,".dat");
   FILE *f1 = fopen(fname1, "w");
 #pragma omp parallel
   {
@@ -65,7 +71,7 @@ int main(int argc, char* argv[])
   printf("Size of energy mesh: %g\n", de);
 
   kx = 0., ky = 0., kz = 0.;
-  dk = N_k == 1 ? 0.0 : 2*PI/(Lsite*(N_k-1));
+  dk = N_k == 1 ? 0.0 : 2*PI/(Lsite*(N_k));
   cons = N_k == 1 ? 1.0 : 1.0/(N_k*N_k*N_k);
 
   N_e = (int)((e_mesh[1]-e_mesh[0])/de)+1;
@@ -89,7 +95,11 @@ int main(int argc, char* argv[])
           for(int k_y=0; k_y<N_k; k_y++){
               for(int k_z=0; k_z<N_k; k_z++){
                   kx = dk*k_x; ky = dk*k_y; kz = dk*k_z;
-                  setupHamiltonian(kx, ky, kz, a, W, e0, c_k, Lat);
+                  if(calc == 'c'){
+                      setupHamiltonian(kx, ky, kz, a, W, e0, c_k, Lat, NULL);
+                  }else{
+                      setupHamiltonian(kx, ky, kz, a, W, e0, c_k, Lat, &e_imp);
+                  }
                   zheev_("V", "L", &Lat->Nsite, c_k, &Lat->Nsite, e_k, work, &lwork, rwork, &info);
                   G_sum_diag(Gtt_diag, e_k, z, Lat->Nsite, c_k);
                   for(int n=0; n<Lat->Nsite; n++){ //integrate for k
@@ -109,7 +119,7 @@ int main(int argc, char* argv[])
     fprintf(f1, "\n");
 }
       done++;
-      if(omp_get_thread_num() == 0 )progress(done,omp_get_num_threads(),N_e);
+      progress(done,omp_get_num_threads(),N_e);
   }
     free(work); free(rwork); free(c_k);free(e_k);
     free(Gtt_diag);free(Gtt);

@@ -12,7 +12,7 @@ typedef struct{
 void setupLattice(lattice *Lat, int L);
 void confLattice(lattice *Lat);
 void setupAtomConf(char *conf, int site);
-void setupHamiltonian(double kx, double ky, double kz, double a, double hop_coef, double e0, _Complex double *H, lattice* Lat);
+void setupHamiltonian(double kx, double ky, double kz, double a, double hop_coef, double e0, _Complex double *H, lattice* Lat, double *e_imp);
 void freeLattice(lattice *Lat);
 void print_idx(lattice* Lat);
 void print_mat(double* matrix, int dimm, int dimn);

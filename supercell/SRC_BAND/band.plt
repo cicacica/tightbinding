@@ -15,18 +15,25 @@ set style line 11 lc rgb "#600080"lw 3 lt 1
 set style line 12 lc rgb "#800060"lw 3 lt 1
 
 set ylabel "{/Symbol e}(k)"
-set key outside
+#set key outside
 set key samplen 2
 set key font ",20"
 set xrange [-pi:pi]
 #set yrange [-1:1]
 set xtics ("-X" -pi, "{/Symbol G}" 0, "X" pi)
 set ytics -1.0,0.5,1.0
-set output "band-x.eps"
+set output "band.eps"
+set multiplot
+set origin 0,0
+set size 0.5,1
 plot 'bandX-1.dat' u 1:2 w l ls 6 smooth unique t "1 atom",\
      for[col=3:9] 'bandX-2.dat' u 1:col ls 2 smooth unique notitle,\
      'bandX-2.dat' u 1:2 w l ls 2 t "2 atom" smooth unique,\
      for[col=3:17] 'bandX-4.dat' u 1:col ls 3 smooth unique notitle,\
      'bandX-4.dat' u 1:2 w l ls 3 t "4 atom" smooth unique  
-unset output
+set origin 0,0
+set size 0.45,0
+plot 'bandL-1.dat' u 1:2 w l ls 6 smooth unique t "1 atom",\
+     for[col=3:9] 'bandL-2.dat' u 1:col ls 2 smooth unique notitle,\
+     'bandL-2.dat' u 1:2 w l ls 2 t "2 atom" smooth unique
 

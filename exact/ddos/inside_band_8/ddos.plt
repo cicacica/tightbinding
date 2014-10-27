@@ -21,9 +21,9 @@ set xlabel "|R|"
 set ylabel "n^0(R) - n(R)"
 set xzeroaxis lt 0 
 
-k_f = 1.040
+k_f = 0.1
 psi = pi/20
-dn(x) = cos(2*k_f*x+psi)/(x*x)
+dn(x) = cos(2*k_f*x+psi)
 
 set yrange [-0.005:0.005]
 set title "Inside band, {/Symbol e}_{imp} = 8.0"

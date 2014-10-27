@@ -13,7 +13,7 @@ void G_sum(_Complex double *G_k, double *E_k, _Complex double z, int size, _Comp
         for(int z1=0; z1<size; z1++){
           for(int z2=0; z2<size; z2++){
              ck_n[z1*size+z2] = c_k[i*size+z1]*conj(c_k[i*size+z2])/(z - E_k[i]);
-          //   ck_n[z1*size+z2] = (creal(c_k[z1*size+z2])*creal(c_k[z1*size+z2])+cimag(c_k[z1*size+z2])*cimag(c_k[z1*size+z2]))*(creal(z) - E_k[i] - I*cimag(z))/(creal(z) - E_k[i] - cimag(z)*cimag(z));
+          // ck_n[z1*size+z2] = (creal(c_k[z1*size+z2])*creal(c_k[z1*size+z2])+cimag(c_k[z1*size+z2])*cimag(c_k[z1*size+z2]))*(creal(z) - E_k[i] - I*cimag(z))/(creal(z) - E_k[i] - cimag(z)*cimag(z));
           }
         }
         for(int j=0; j<size; j++){
@@ -30,7 +30,7 @@ void G_sum_diag(_Complex double *G_tt, double *e_k, _Complex double z, int size,
   csetzero(G_tt, 1, size);
   for(int i=0; i<size; i++){
       for(int j=0; j<size; j++){
-       G_tt[i] += c_k[i*size + j] * conj(c_k[i*size+j])/(z - e_k[i]);
+       G_tt[i] += c_k[j*size + i] * conj(c_k[j*size+i])/(z - e_k[j]);
       }
   }
 }

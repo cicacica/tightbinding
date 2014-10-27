@@ -19,7 +19,7 @@ void progress(int i, int n_thread);
 
 /*Parameters*/
 int Lsite = 4;   //Number of site in one dimension, in a unit cell
-int N_k   = 101;   //k-points, must be odd number
+int N_k   = 201;   //k-points, must be odd number
 double W  = -0.5;  //Hopping coefficient
 double a  = 1.0;   //Lattice constant
 double e0 = 2.0;   //Energy
@@ -42,7 +42,7 @@ int main(int argc, char* argv[])
  /*now printing part*/
   char fname1[20];
   char str_lsite[2]; sprintf(str_lsite,"%d",Lsite);
-  strcpy(fname1,"bandX-");strcat(fname1,str_lsite);strcat(fname1,".dat");
+  strcpy(fname1,"bandL-");strcat(fname1,str_lsite);strcat(fname1,".dat");
   FILE *f1 = fopen(fname1, "w");
 
   kx = 0., ky = 0., kz = 0.;
@@ -66,10 +66,10 @@ int main(int argc, char* argv[])
                 setupHamiltonian(kx, ky, kz, a, W, e0, c_k, Lat);
                 zheev_("V", "L", &Lat->Nsite, c_k, &Lat->Nsite, e_k, work, &lwork, rwork, &info);
                 //printing to files
-                if(ky==0.0 && kz==0.0){
+                if(k_x==k_y && k_z==k_y){
 #pragma omp critical (band)
                 {
-                  fprintf(f1,"%8.3f", kx);
+                  fprintf(f1,"%8.3f", sqrt(kx*kx+ky*ky+kz*kz));
                   for(int j=0; j<Lat->Nsite; j++){
                       fprintf(f1,"%10.5f", e_k[j]);
                   }

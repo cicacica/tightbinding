@@ -20,7 +20,7 @@ set xlabel "{/Symbol e}"
 set ylabel "DOS"
 set xzeroaxis lt 1 lc "black" 
 #set xrange [-2:10]
-set yrange [0:0.7]
+#set yrange [0:0.7]
 plot 'dos0.dat' u 1:2 w l ls 1 smooth unique t "{/Symbol e}_{imp} = 0",\
      'dos.dat' u 1:2 w l ls 2 smooth unique t "{/Symbol e}_{imp} = 2.1",\
      'dos.dat' u 1:3 w l ls 3 smooth unique t "{/Symbol e}_{imp} = 2.5",\
