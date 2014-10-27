@@ -11,8 +11,9 @@ This is Tight Binding Calculation for Simple Cubic lattice.
 
 
 
-# Compiling program  
-
+# Compiling program 
+ 
+There are two main programs, in supercell/ folder and exact folder/ 
 ```
 #!shell
 
@@ -22,9 +23,15 @@ $ make
 
 # Run program 
 
+For supercell code
 ```
 #!shell
-$ ./tbcal number_site_perdimension number_k_perdimension
+$ ./tbcal 
+```
+For analytic code
+```
+#!shell
+$ ./deltaN
 ```
 
 
